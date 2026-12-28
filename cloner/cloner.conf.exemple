@@ -1,0 +1,28 @@
+# cloner.conf - ce qui est propre a VOTRE installation.
+# A poser a cote de cloner.sh avant "sudo bash cloner.sh" : il s'installe en
+# /etc/cloner.conf (lisible par root seul) et voyage avec chaque clone.
+# Des lignes cle=valeur, sans espace autour du "=". Rien n'est execute.
+# Sans ce fichier le cloner marche : reglages generaux.
+
+# Nom de la machine qui porte le site web : sur elle, "Clone serveur ?"
+# propose "o" par defaut. Ailleurs, ou sans cette ligne : "n".
+#serveur=monserveur
+
+# Dossier du site web (reglage general : /var/www/html). S'il existe, le
+# script demande "Clone serveur ?". Un clone POSTE ne copie rien du dossier
+# qui le contient.
+#site=/var/www/html
+
+# Le compte que personnaliser.sh renomme sur un clone (reglage general : le
+# premier compte, numero 1000).
+#utilisateur=moi
+
+# Fichiers ou dossiers a ne jamais copier (autant de lignes que voulu).
+#exclure=/home/moi/gros-fichier.img
+# Seulement pour un clone serveur, seulement pour un clone poste :
+#exclure-serveur=/var/www/html/journal.txt
+#exclure-poste=/srv/donnees/
+
+# oui : ajoute a l'ecran de connexion la session "Fusion-2005" (essai) :
+# Ptolemy-Ports seul a l'ecran, sans bureau.
+#fusion=oui

@@ -12,7 +12,8 @@ window.
 This repository will hold the tool that builds a bootable USB key of it,
 from A to Z. Its first form is the cloner script of "linux save old macs".
 
-Status: 28 December 2026, foundations only. Nothing to download yet.
+Status: 28 December 2026, f1: the cloner, and a first session without a
+desktop, on trial. See `cloner/LISEZMOI.txt` (in French).
 
 You bring your own Mac OS X 10.4.11 installation. No Apple software is, or
 will be, in this repository.

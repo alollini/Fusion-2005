@@ -18,7 +18,10 @@ sections touched + one changelog line).
   Tiger disk, a ROM, a licence; passwords, keys, keychains, Wi-Fi
   secrets, a Firefox profile; the name, address or layout of Alex's
   computers and server. The tool takes these from the computer it runs
-  on, at run time.
+  on, at run time: /etc/cloner.conf, lines key=value, read and never run.
+  Alex's own file is given to him in his private thread, with each script
+  that needs a new line in it; cloner/cloner.conf.exemple is the neutral
+  model.
 - The cloner erases disks. Every change to it is tried on simulated disks
   (CLONER_ESSAI) before a push, and nothing is erased before the user has
   typed the word asked for.

@@ -41,8 +41,27 @@ its folders, disks, history and Tools do today).
 The conversation where this began is Alex's thread "Fusion-2005" on
 claude.ai. Nothing more is held there than here.
 
-The cloner: Alex's file cloner-r2.sh (VQ9, revision 2), 404 lines. It is
-NOT in the repository yet: see section 9, first question.
+The cloner: cloner/cloner.sh, made from Alex's cloner-r2.sh (VQ9,
+revision 2) with nothing personal left in it. His values are in
+/etc/cloner.conf on his computers; if the thread is lost, that file is
+the reference, and cloner/cloner.conf.exemple says what each line means.
+
+The lab (Ubuntu 24.04 or Debian 13, root, loop devices):
+  apt-get install -y parted btrfs-progs dosfstools rsync shellcheck \
+    xvfb x11-utils xdotool imagemagick
+  A source: a btrfs loop disk with a small tree (etc, usr, root, home/
+  NAME, var/lib/dbus), mounted. Targets: loop disks, one empty, one with
+  an EFI and a FAT partition named LINUX.
+  CLONER_SOURCE=/the/source CLONER_ESSAI=1 bash cloner.sh, answers on its
+  standard input (disk number, T M or C, o or n, the word, Return).
+  TRAP: with CLONER_ESSAI the list also shows the lab's own disks
+  (/dev/vda...). Take the loop disks only.
+  Its output through a pipe (| cat > file): the script's "tee /dev/stderr"
+  empties a file given with >.
+  The lab's kernel has no vfat: the EFI partition is not mounted there,
+  and GRUB is never tried.
+  The session: Xvfb :9, no window manager, HOME a test folder where
+  Ptolemy-Ports' .run was installed, PP_NOGUI=1, then xwininfo -root -tree.
 
 
 3. WHAT EXISTS ALREADY (28 Dec 2026)
@@ -75,6 +94,7 @@ Clipboard                          PP: text both ways, exchanged when
                                    front.
 A clonable key                     cloner-r2.sh: Alex has made a key
                                    with it and started a MacBook Air.
+                                   Here since f1: cloner/cloner.sh.
 
 
 4. DECISIONS AND WHY
@@ -128,8 +148,8 @@ The disks (Alex). Tiger starts on its sparsebundle, which keeps System,
   The two roots cannot be one: each system needs its own /usr, /bin,
   /etc.
 
-One user, one home (Alex). The home of the Tiger disk's user and
-  /home/alex become one folder on btrfs, under Tiger's name for the
+One user, one home (Alex). The home of the Tiger disk's user and the
+  Linux home become one folder on btrfs, under Tiger's name for the
   user, with Tiger's folder names (Desktop, Documents, Pictures, Movies,
   Downloads) for both systems.
   (proposed) At first its Library stays in the sparsebundle, linked from
@@ -172,9 +192,8 @@ The clock (Alex: perfect agreement with Debian). (proposed) The emulated
 
 Dashboard widgets (Alex: weather, dictionary, currencies, units).
   Dictionary and units need no network. Weather and currencies ask
-  servers that no longer answer (from memory, 80 %): the cure is not a
-  connection but an answer in the old format, given by the host from a
-  present source, or the widgets changed (they are HTML). To study.
+  servers that no longer answer (from memory, 80 %). The widgets are
+  patched (they are HTML): work for "10.4.13 alollini" (Alex, 28 Dec).
 
 Everything on the card (Alex): effects, window drags, Dashboard's layer,
   Expose, all by the host's graphics card. That is PP's M3; here we only
@@ -206,6 +225,27 @@ At the host's start (Alex): address zero for the emulators; performance
   (proposed) Address zero lowers a protection of the kernel for the
   whole computer: give it to SSS alone if that can be done. 70 %.
 
+Nothing personal in the repository, everything personal for Alex
+  (Alex, 28 Dec: the repository is public, his thread is private, and the
+  tool is most useful to him with his own paths and names). How: the
+  scripts read /etc/cloner.conf, lines key=value, never run as code; a
+  cloner.conf beside cloner.sh is installed in its place (root only) and
+  travels with every clone. He gets the public script and his own file
+  in his thread; later versions need the script alone, his values stay.
+  Keys of f1: serveur, site, utilisateur, exclure, exclure-serveur,
+  exclure-poste, fusion. Seen in the lab: with his file, what f1 leaves
+  out of a clone is line for line what cloner-r2.sh left out.
+
+The session without a desktop, first form (f1, on trial; only with
+  fusion=oui). One more line, "Fusion-2005", in the login screen's menu
+  of sessions: /usr/local/bin/fusion-2005-session runs the user's
+  ~/.local/bin/ptolemy-ports and nothing else, no window manager; when it
+  ends the session closes. Its log: ~/.fusion-2005-session.log. PP's
+  settings are not touched. Seen in the lab with p10: with no window
+  manager its window takes the whole screen by itself (1280x800+0+0 on a
+  1280x800 screen, setting "screen win/0/0"). Not seen: a real login
+  screen (does Trinity's show the line?), a real Tiger disk, keys.
+
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
   Tiger disk, Firefox with its passwords, the Wi-Fi connections, the
@@ -223,14 +263,22 @@ Releases are signed (Alex) with the SSH key of the four other
 ----------------------------
 README.md          the page GitHub shows
 CLAUDE.md          rules for Claude
-version.txt        first line: f0 (nothing published), then f1, f2...
+version.txt        first line: the version (f1)
+cloner/cloner.sh   the cloner; it carries personnaliser.sh and the
+                   session's script inside itself, so that every clone
+                   has them
+cloner/LISEZMOI.txt        its notice, in French, for its users
+cloner/cloner.conf.exemple the neutral model of /etc/cloner.conf
+docs/release-notes/fN.md   notes of each version
 docs/manual.txt    this file
 docs/threads.txt   the mailbox
 .github/workflows/publier.yml
                    "Build and release", started by Alex only. Unchecked:
                    checks and a package kept one day. Checked: a release
                    with a signed tag. It needs the secret SIGNING_KEY.
-To come: cloner/ (the script and its notice), docs/release-notes/fN.md.
+Before a push that touches cloner.sh: bash -n, shellcheck -S warning,
+and in the lab T, M and C, a poste and a serveur clone, with and without
+cloner.conf (section 2).
 
 
 6. THE PLAN, AND WHERE WE ARE
@@ -243,7 +291,9 @@ in docs/threads.txt; 3 and 6 are ours.
  2 The Fusion disk "for work", and the saving trial: QuarkXPress in
    Classic and Photoshop 7 that save, save as, revert and find their
    pictures again, a whole day.                               [to do]
- 3 The session without a desktop: PP full screen from the start. [to do]
+ 3 The session without a desktop: PP full screen from the start.
+   [f1: a first form, right in the lab; Alex tries it on a key and a
+   MacBook Air]
  4 The Firefox window.                                        [to do]
  5 The second screen. Nothing in PP today; the PowerBook's card has two
    outputs and Tiger knows two screens. 60 %.                 [to do]
@@ -251,8 +301,9 @@ in docs/threads.txt; 3 and 6 are ours.
 Alex will not spend a day of trial work before he has full access to all
 his work on disks: 1 and 2 come first.
 
-Here, first: the cloner in the repository (section 9), then the "Fusion"
-session added to a clone (3), tried on a key without importance.
+Here: f1 (28 Dec) has the cloner and the first session. Next, after
+Alex's trial: what it shows; then Wi-Fi, brightness, volume and sleep in
+that session.
 
 
 7. CAUTIONS AND TRAPS
@@ -274,6 +325,12 @@ session added to a clone (3), tried on a key without importance.
   brightness, volume, sleep when the lid closes.
 - The key will carry every password. Not encrypted and lost, it gives
   everything away. Encryption: Alex to decide.
+- With fusion=oui the line "Fusion-2005" and /etc/cloner.conf travel to
+  every clone made from then on, a relative's too. Before the next clone
+  for a relative: decide whether they should.
+- In the session nothing dims or locks the screen but X itself, and no
+  program offers a Wi-Fi network: only connections stored for all users
+  come up.
 - cloner-r2.sh, limits said by its author: GRUB's installation and the
   ejection were not tried in a lab; Alex has since started a MacBook Air
   on a key made with it. "M" on an inside disk replaces the installed
@@ -291,9 +348,6 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 9. OPEN QUESTIONS
 -----------------
-- The cloner as it is names a file of Alex's web site, his server and a
-  relative. Asked on 28 Dec: publish as it is, or with these three lines
-  made neutral? Until his answer it stays out.
 - The licence of this repository: Alex to say (PP is GPL-2.0-or-later).
 - Library in the sparsebundle at first: Alex has not answered.
 - Encryption of the key.
@@ -305,6 +359,11 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-28  f1: the cloner, neutral, with /etc/cloner.conf for what is
+            personal (Alex's answer: neutral here, his values in his
+            thread); the session "Fusion-2005" without a desktop, on
+            trial; widgets go to "10.4.13 alollini". Lab: T, M, C, poste
+            and serveur, with and without the file; the session with p10.
 2026-12-28  The repository (made by Alex), README, CLAUDE.md, this
             manual, the mailbox with nine requests, the workflow with the
             signed tag. No cloner yet.

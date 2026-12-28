@@ -1,0 +1,78 @@
+==============================================================================
+CLONER (Fusion-2005 f1) - le clonage en un seul script
+==============================================================================
+Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
+partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
+Intel, PC recents, vieux PC), ejection. Demarre sur la cle, il installe sur
+le disque interne, seul ou a cote de macOS.
+C'est la premiere forme de l'outil de Fusion-2005. Il vient de "linux save
+old macs" (VQ9, revision 2), dont il garde la procedure.
+
+PREMIER LANCEMENT (une fois par machine source ; sudo necessaire)
+  Dans le dossier ou se trouvent cloner.sh et, si vous en avez un,
+  cloner.conf :
+  sudo bash cloner.sh
+Apres confirmation, AVANT de copier, il s'installe lui-meme : la commande
+"cloner", l'icone du bureau, /root/personnaliser.sh, et /etc/cloner.conf.
+Tout clone sait donc cloner, avec les memes valeurs.
+
+VOS VALEURS : cloner.conf
+  Le script ne contient rien de personnel. Ce qui est propre a une
+  installation (nom du serveur, dossier du site, fichiers a ne pas copier)
+  se lit dans /etc/cloner.conf : des lignes cle=valeur, rien n'est execute.
+  Modele : cloner.conf.exemple. Sans ce fichier : reglages generaux.
+  Pour changer vos valeurs : poser le nouveau cloner.conf a cote de
+  cloner.sh et relancer "sudo bash cloner.sh". La premiere ligne affichee
+  dit quel fichier est lu.
+
+UTILISER
+  Double-clic sur l'icone "Cloner" du bureau, ou :  sudo cloner
+  1. choisir le disque cible dans la liste (son numero) ;
+  2. choisir l'action parmi celles proposees :
+       M  mettre a jour un clone existant (seuls les ecarts sont copies)
+       C  creer le clone dans la partition LINUX, macOS est garde
+       T  tout effacer et creer le clone (cle neuve, ou disque entier)
+  3. clone serveur (avec le site) ou clone poste : o ou n ;
+  4. taper le mot demande (o, OUI ou EFFACER). Ensuite, plus rien a faire.
+  A la fin la cle est ejectee : on peut la retirer et demarrer un Mac
+  (touche alt, puis "EFI Boot").
+  Tant que le mot n'est pas tape, rien n'est modifie. Le disque sur lequel
+  le systeme tourne n'est jamais propose.
+
+INSTALLER A COTE DE macOS (Mojave, Catalina) - une preparation, sous macOS
+  Utilitaire de disque > Presentation > Afficher tous les appareils.
+  Choisir le disque (la ligne du haut) > Partitionner > bouton +
+  > Ajouter une partition.  Nom : LINUX   Format : MS-DOS (FAT)
+  Taille : 40 Go au moins.  Appliquer.
+  Puis demarrer sur la cle, lancer Cloner, choix C. Le script ne touche
+  qu'a la partition nommee LINUX ; macOS et sa partition EFI sont gardes.
+  Windows (Boot Camp) : non prevu, le choix C est alors refuse.
+
+SUR UN CLONE INSTALLE
+  Ne pas ouvrir de session : console texte (Ctrl+Alt+F2), root, puis
+  /root/personnaliser.sh  (nom de la machine, utilisateur, mot de passe,
+  poste ou serveur).
+
+CE QUI NE VOYAGE JAMAIS
+  Dropbox (dossier, identite, programme), le trousseau, les caches, et ce
+  que cloner.conf dit d'exclure. Clone poste : ni site web ni certificats.
+
+LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
+  Une ligne de plus dans le menu des sessions de l'ecran de connexion.
+  Elle lance Ptolemy-Ports seul, sans bureau ni gestionnaire de fenetres :
+  aucune touche et aucun coin d'ecran ne sont pris par Linux. Quand
+  Ptolemy-Ports s'arrete (eteindre le Mac), retour a l'ecran de connexion.
+  Il faut Ptolemy-Ports installe pour l'utilisateur, avec son disque.
+  Journal : ~/.fusion-2005-session.log
+  Pas encore la : choix du Wi-Fi, luminosite, volume, second ecran.
+
+CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (28 decembre 2026)
+  Essaye sur des disques simules : partitions, formatage, copie,
+  exclusions, mise a jour, partition LINUX, refus et abandons, cloner.conf.
+  La session Fusion-2005 : essayee sans bureau sur un ecran simule, avec
+  Ptolemy-Ports p10 sans disque Mac. Pas encore sur une vraie machine.
+  PAS essaye ici : la partition EFI (le labo ne sait pas la monter),
+  l'installation de GRUB, l'ejection, un vrai Mac.
+  Mise a jour (M) d'un DISQUE INTERNE : elle remplace le systeme installe,
+  utilisateur compris. Le script le dit et demande OUI.
+==============================================================================
