@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f1) - le clonage en un seul script
+CLONER (Fusion-2005 f2) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -22,7 +22,8 @@ VOS VALEURS : cloner.conf
   se lit dans /etc/cloner.conf : des lignes cle=valeur, rien n'est execute.
   Modele : cloner.conf.exemple. Sans ce fichier : reglages generaux.
   Pour changer vos valeurs : poser le nouveau cloner.conf a cote de
-  cloner.sh et relancer "sudo bash cloner.sh". La premiere ligne affichee
+  cloner.sh et relancer "sudo bash cloner.sh". Le plus recent gagne, meme
+  si le navigateur l'a nomme "cloner(1).conf". La premiere ligne affichee
   dit quel fichier est lu.
 
 UTILISER
@@ -33,7 +34,13 @@ UTILISER
        C  creer le clone dans la partition LINUX, macOS est garde
        T  tout effacer et creer le clone (cle neuve, ou disque entier)
   3. clone serveur (avec le site) ou clone poste : o ou n ;
-  4. taper le mot demande (o, OUI ou EFFACER). Ensuite, plus rien a faire.
+  4. le script mesure ce qu'il faut copier, AVANT de rien ecrire, pour une
+     mise a jour aussi. Plus gros que la cible : il s'arrete la, sauf si
+     vous repondez "o" (la compression peut suffire ; sinon la cible
+     restera incomplete) ;
+  5. lire le recapitulatif : la taille, et si le disque Mac de
+     Ptolemy-Ports voyage avec le clone ou non ;
+  6. taper le mot demande (o, OUI ou EFFACER). Ensuite, plus rien a faire.
   A la fin la cle est ejectee : on peut la retirer et demarrer un Mac
   (touche alt, puis "EFI Boot").
   Tant que le mot n'est pas tape, rien n'est modifie. Le disque sur lequel
@@ -54,23 +61,34 @@ SUR UN CLONE INSTALLE
   poste ou serveur).
 
 CE QUI NE VOYAGE JAMAIS
-  Dropbox (dossier, identite, programme), le trousseau, les caches, et ce
-  que cloner.conf dit d'exclure. Clone poste : ni site web ni certificats.
+  Dropbox (dossier, identite, programme), sauf les dossiers "garder=" de
+  cloner.conf ; le trousseau, les caches, et ce que cloner.conf dit
+  d'exclure. Clone poste : ni site web ni certificats.
+  L'historique de Ptolemy-Ports (le dossier "NOM history" a cote du
+  disque Mac) : ce sont des clones btrfs, qu'une copie referait en entier.
+  Le disque Mac lui-meme voyage, s'il n'est pas dans un dossier exclu.
 
 LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Une ligne de plus dans le menu des sessions de l'ecran de connexion.
   Elle lance Ptolemy-Ports seul, sans bureau ni gestionnaire de fenetres :
   aucune touche et aucun coin d'ecran ne sont pris par Linux. Quand
-  Ptolemy-Ports s'arrete (eteindre le Mac), retour a l'ecran de connexion.
-  Il faut Ptolemy-Ports installe pour l'utilisateur, avec son disque.
+  Ptolemy-Ports s'arrete, retour a l'ecran de connexion.
+  EN SORTIR : eteindre le Mac dans Tiger (menu Pomme, Eteindre).
+  Il faut Ptolemy-Ports installe pour l'utilisateur, avec son disque Mac :
+  s'il manque, la session le dit et rend la main en 30 secondes.
+  L'ecran de connexion retient la derniere session : y rechoisir la
+  session habituelle la fois suivante.
   Journal : ~/.fusion-2005-session.log
   Pas encore la : choix du Wi-Fi, luminosite, volume, second ecran.
 
 CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (28 decembre 2026)
   Essaye sur des disques simules : partitions, formatage, copie,
-  exclusions, mise a jour, partition LINUX, refus et abandons, cloner.conf.
+  exclusions, mise a jour, partition LINUX, refus et abandons, cloner.conf,
+  le refus d'un clone trop gros avant toute ecriture (T, C et M), le
+  dossier garde dans Dropbox, l'historique laisse de cote.
   La session Fusion-2005 : essayee sans bureau sur un ecran simule, avec
-  Ptolemy-Ports p10 sans disque Mac. Pas encore sur une vraie machine.
+  Ptolemy-Ports p10 : disque Mac absent (elle le dit), present (il est
+  lance, et sa fenetre prend tout l'ecran). Pas sur une vraie machine.
   PAS essaye ici : la partition EFI (le labo ne sait pas la monter),
   l'installation de GRUB, l'ejection, un vrai Mac.
   Mise a jour (M) d'un DISQUE INTERNE : elle remplace le systeme installe,

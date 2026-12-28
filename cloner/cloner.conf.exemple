@@ -1,6 +1,7 @@
 # cloner.conf - ce qui est propre a VOTRE installation.
 # A poser a cote de cloner.sh avant "sudo bash cloner.sh" : il s'installe en
 # /etc/cloner.conf (lisible par root seul) et voyage avec chaque clone.
+# Le plus recent gagne, meme si le navigateur l'a nomme "cloner(1).conf".
 # Des lignes cle=valeur, sans espace autour du "=". Rien n'est execute.
 # Sans ce fichier le cloner marche : reglages generaux.
 
@@ -22,6 +23,10 @@
 # Seulement pour un clone serveur, seulement pour un clone poste :
 #exclure-serveur=/var/www/html/journal.txt
 #exclure-poste=/srv/donnees/
+
+# Un dossier a copier quand meme, bien qu'il soit dans un dossier exclu
+# (Dropbox ne voyage jamais, sauf ce dossier-ci). Chemin simple, sans * ni ?.
+#garder=/home/moi/Dropbox/a-garder
 
 # oui : ajoute a l'ecran de connexion la session "Fusion-2005" (essai) :
 # Ptolemy-Ports seul a l'ecran, sans bureau.

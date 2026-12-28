@@ -244,7 +244,7 @@ At the host's start (Alex): address zero for the emulators; performance
   ORCHESTRE 006): TDEPowersave's profile "dynamic" kept the Mac Pro 2013
   at 1.2 GHz, and does so in a new clone. In the session without a
   desktop TDEPowersave does not run at all: nothing holds the processor
-  down, and nothing sets it either. To do, f2: a rule of the system
+  down, and nothing sets it either. To do, f3: a rule of the system
   itself, the same in every session: on mains, full speed; on battery,
   the kernel's own choice. Not seen yet: what a clone's processor does
   in the session.
@@ -258,9 +258,38 @@ Nothing personal in the repository, everything personal for Alex
   cloner.conf beside cloner.sh is installed in its place (root only) and
   travels with every clone. He gets the public script and his own file
   in his thread; later versions need the script alone, his values stay.
-  Keys of f1: serveur, site, utilisateur, exclure, exclure-serveur,
-  exclure-poste, fusion. Seen in the lab: with his file, what f1 leaves
-  out of a clone is line for line what cloner-r2.sh left out.
+  Keys: serveur, site, utilisateur, exclure, exclure-serveur,
+  exclure-poste, fusion, and garder (f2). Seen in the lab: with his file,
+  what f1 leaves out of a clone is line for line what cloner-r2.sh left
+  out. The newest file wins: one beside the script, whatever the browser
+  named it (cloner(1).conf), replaces the installed one only if it is
+  more recent (f2).
+
+What Coordination's reading of f1 found, mended in f2 (28 Dec).
+  PP's history. ports/history.c keeps up to 100 states of the Tiger disk
+  in "NAME history" beside it, as btrfs clones; rsync would copy each one
+  whole. Left out of every clone: the cloner reads the line "disk" of
+  each account's ~/.config/Ptolemy-Ports/prefs (the last one counts, as
+  in PP) and leaves out "/x/Tiger history" for "/x/Tiger.sparsebundle"
+  (PP's place_of(), commit 35c6a95: if PP changes it, change here).
+  The measure came too late (after formatting for T and C, never for M:
+  inherited from r2). Now before any write, on the running source, for M
+  too. Too big: the cloner stops there. It still offers "try all the
+  same" (default: no), because compression often makes a larger source
+  fit and r2 allowed it; it says that the target would stay incomplete.
+  Asked before anything is written, so nothing is lost by saying no.
+  "site=/srv" wrote the exclusion "/*": an empty workstation clone.
+  Refused: two levels at least. "exclure=/*" and the like: refused too.
+  The summary says whether the Tiger disk travels, and its size.
+
+A folder kept though Dropbox never travels (Alex, 28 Dec): garder=. His
+  Dropbox/CLASSIC/UNIX is named in all his settings and holds his test
+  files. The cloner writes rsync's rules for it: the folders down to it,
+  all that is in it, not their neighbours.
+
+The session says what is missing (f2): no Ptolemy-Ports, or no Mac disk
+  at the place its settings name: a message, then back to the login
+  screen after 30 seconds. To leave it otherwise: Shut Down in Tiger.
 
 The session without a desktop, first form (f1, on trial; only with
   fusion=oui). One more line, "Fusion-2005", in the login screen's menu
@@ -289,7 +318,7 @@ Releases are signed (Alex) with the SSH key of the four other
 ----------------------------
 README.md          the page GitHub shows
 CLAUDE.md          rules for Claude
-version.txt        first line: the version (f1)
+version.txt        first line: the version (f2)
 cloner/cloner.sh   the cloner; it carries personnaliser.sh and the
                    session's script inside itself, so that every clone
                    has them
@@ -318,8 +347,8 @@ in docs/threads.txt; 3 and 6 are ours.
    Classic and Photoshop 7 that save, save as, revert and find their
    pictures again, a whole day.                               [to do]
  3 The session without a desktop: PP full screen from the start.
-   [f1: a first form, right in the lab; Alex tries it on a key and a
-   MacBook Air]
+   [f1, f2: a first form, right in the lab; Alex tries it on a key and
+   a MacBook Air]
  4 The Firefox window.                                        [to do]
  5 The second screen. Nothing in PP today; the PowerBook's card has two
    outputs and Tiger knows two screens. 60 %.                 [to do]
@@ -333,9 +362,9 @@ Tiger, then his 2 TB disk read-only, when PP has answered REQUEST 1;
 3. classic-mac-tools' installer, once it works under 8.1. The rest
 waits. One trial at most at the end of a round.
 
-Here: f1 (28 Dec) has the cloner and the first session. Next, after
-Alex's trial: what it shows; then Wi-Fi, brightness, volume and sleep in
-that session.
+Here: f2 (28 Dec) has the cloner and the first session. Next, after
+Alex's trial: what it shows; then performance on mains (section 4), and
+Wi-Fi, brightness, volume and sleep in that session.
 
 
 7. CAUTIONS AND TRAPS
@@ -389,9 +418,15 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-28  f2, after Coordination's reading of f1: PP's history left
+            out of every clone; the measure before any write, for M
+            too; "site=/srv" refused; the summary says whether the
+            Tiger disk travels; garder= (Alex's UNIX folder in Dropbox);
+            the newest cloner.conf wins; the session says what is
+            missing. Lab: all of it, T, M, C.
 2026-12-28  ORCHESTRE 006 applied: who does what (section 4); nothing
             written in Tiger from here; UX rules by reference (draft
-            7); performance on mains is ours, f2; Alex's trials in
+            7); performance on mains is ours, f3; Alex's trials in
             order (section 6).
 2026-12-28  f1: the cloner, neutral, with /etc/cloner.conf for what is
             personal (Alex's answer: neutral here, his values in his

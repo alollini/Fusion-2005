@@ -1,23 +1,23 @@
 #!/bin/bash
-# cloner.sh (Fusion-2005 f1) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 f2) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
 # donc il est toujours present dans les clones.
 # Ce qui est propre a une installation (nom du serveur, dossier du site, fichiers
 # a ne pas copier) n'est pas ici : c'est dans /etc/cloner.conf, que le script lit
-# sans rien y executer. Un cloner.conf pose a cote de cloner.sh est installe a
-# la place de l'ancien. Voir LISEZMOI.txt et cloner.conf.exemple.
+# sans rien y executer. Un cloner.conf plus recent pose a cote de cloner.sh est
+# installe a la place de l'ancien. Voir LISEZMOI.txt et cloner.conf.exemple.
 # Fait tout : partitions, formatage, copie, verification, demarrage, ejection.
 # Depuis le poste ou le serveur : fabrique ou met a jour la cle.
 # Demarre sur la cle : installe sur le disque interne (seul, ou a cote de macOS).
 # Ne propose jamais le disque sur lequel le systeme tourne.
 set -u
 export LC_ALL=C
-VERSION=f1
+VERSION=f2
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
-DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; PHOTO=
+DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
 T_EFI=c12a7328-f81f-11d2-ba4b-00a0c93ec93b      # types de partition GPT
 T_BIOS=21686148-6449-6e6f-744e-656564454649
 T_LINUX=0fc63daf-8483-4772-8e79-3d69d8477de4
@@ -26,13 +26,15 @@ SERVEUR=""                     # nom de la machine dont le clone est "serveur" p
 WEB=/var/www/html              # dossier du site web
 FUSION=non                     # oui : ajoute la session sans bureau "Fusion-2005" (essai)
 EXCLUS=() ; EXCLUS_S=() ; EXCLUS_P=()     # a ne pas copier : toujours, serveur, poste
+GARDER=()                      # dossiers a copier quand meme, dans un dossier exclu
 CONF="" ; CONF_NEUF=""
 
 menage() {                     # demonte la cible, supprime la photo
   trap - EXIT INT TERM
   mountpoint -q "$DEST" && umount -R "$DEST"
   [ -n "$PHOTO" ] && [ -d "$PHOTO" ] && btrfs subvolume delete "$PHOTO" >/dev/null
-  rmdir "$DEST" 2>/dev/null ; rm -f "$EXC"
+  rmdir "$DEST" 2>/dev/null ; rm -f "$EXC" "$TIG"
+  [ -n "$VIDE" ] && rmdir "$VIDE" 2>/dev/null
 }
 fin()   { menage ; echo ; read -r -p "Appuyez sur Entree pour fermer. " _ ; exit "$1" ; }
 stop()  { echo ; echo "!!! ARRET : $*" ; echo "Rien d'autre n'a ete modifie." ; fin 1 ; }
@@ -61,14 +63,62 @@ lire_conf() {                  # lire_conf FICHIER : lignes cle=valeur, rien n'e
       serveur) SERVEUR=$v ;;
       fusion) FUSION=$v ;;
       utilisateur) [[ $v =~ ^[a-z][a-z0-9_-]{0,30}$ ]] || stop "cloner.conf : utilisateur=$v refuse" ;;
-      site) [[ $v == /?* ]] || stop "cloner.conf : site=$v doit commencer par /" ; WEB=${v%/} ;;
+      site) [[ $v == /?*/?* ]] ||                # "/srv" exclurait "/*" : un clone poste vide
+              stop "cloner.conf : site=$v : il faut deux niveaux au moins, comme /var/www/html"
+            WEB=${v%/} ;;
+      garder) [[ $v == /?*/?* ]] || stop "cloner.conf : garder=$v : un dossier, chemin complet"
+              case "$v" in *[\*\?\[\\]*) stop "cloner.conf : garder=$v : ni * ni ? ni [ ni \\" ;; esac
+              GARDER+=("${v%/}") ;;
       exclure|exclure-serveur|exclure-poste)
         [[ $v == /?* ]] || stop "cloner.conf : $k=$v doit commencer par /"
+        [[ $v =~ ^/[*?/]*$ ]] && stop "cloner.conf : $k=$v viderait le clone"
         case "$k" in exclure) EXCLUS+=("$v") ;; exclure-serveur) EXCLUS_S+=("$v") ;;
           *) EXCLUS_P+=("$v") ;; esac ;;
       *) stop "cloner.conf : ligne inconnue : $k" ;;
     esac
   done < "$1"
+}
+go() {                         # go OCTETS -> "12 Go" ou "340 Mo"
+  local n=${1:-0}
+  if [ "$n" -ge 1000000000 ] ; then echo "$((n/1000000000)) Go" ; else echo "$((n/1000000)) Mo" ; fi
+}
+motif() {                      # motif CHEMIN -> le meme, que rsync lira comme un nom exact
+  local p=$1
+  case "$p" in *[\*\?\[]*) p=${p//\\/\\\\} ; p=${p//\*/\\*} ; p=${p//\?/\\?} ; p=${p//\[/\\[} ;; esac
+  printf '%s\n' "$p"
+}
+disques_pp() {                 # les disques Mac des reglages de Ptolemy-Ports, un par ligne
+  local f d
+  for f in "${SRC%/}"/home/*/.config/Ptolemy-Ports/prefs ; do
+    [ -f "$f" ] || continue
+    d=$(sed -n 's/^disk //p' "$f" | tail -1) ; d=${d%$'\r'}
+    case "$d" in /?*) printf '%s\n' "$d" ;; esac
+  done
+}
+historique_de() {              # /x/Tiger.sparsebundle -> /x/Tiger history (ports/history.c de PP)
+  case "${1##*/}" in *.*) echo "${1%.*} history" ;; *) echo "$1 history" ;; esac
+}
+garder_regles() {              # regles rsync pour les dossiers "garder=" pris dans un dossier exclu
+  local p a pat i ou n s
+  for p in "${GARDER[@]}" ; do
+    [ -d "${SRC%/}$p" ] || { echo "(garder=$p : absent de cette machine)" >&2 ; continue ; }
+    IFS=/ read -r -a n <<< "${p#/}" ; ou="" ; a=""
+    for ((i=0 ; i<${#n[@]} ; i++)) ; do        # le premier ancetre qu'une exclusion arrete
+      a="$a/${n[i]}"
+      for pat in "${TOUS[@]}" ; do
+        pat=${pat%/} ; s=${pat//[!\/]/}
+        [ ${#s} = $((i+1)) ] || continue       # meme profondeur : "*" ne traverse pas "/"
+        # shellcheck disable=SC2053
+        [[ $a == $pat ]] && { ou=$i ; break 2 ; }
+      done
+    done
+    [ -n "$ou" ] || { echo "(garder=$p : deja copie)" >&2 ; continue ; }
+    a="" ; for ((i=0 ; i<${#n[@]} ; i++)) ; do # + chaque dossier, de l'exclu jusqu'au garde
+      a="$a/${n[i]}" ; [ "$i" -ge "$ou" ] && echo "+ $a/" ; done
+    echo "+ $p/**"
+    a=$p ; for ((i=${#n[@]}-1 ; i>ou ; i--)) ; do  # - leurs voisins
+      a=${a%/*} ; echo "- $a/*" ; done
+  done
 }
 
 installe() {                   # s'installe dans la source, AVANT la photo
@@ -101,21 +151,30 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN'
 #!/bin/sh
-# fusion-2005-session (f1, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f2, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports seul a l'ecran : ni bureau, ni gestionnaire de fenetres, donc
 # personne pour lui prendre une touche ou un coin d'ecran. Quand il s'arrete,
 # la session se ferme : retour a l'ecran de connexion.
+# En sortir : eteindre le Mac dans Tiger (menu Pomme, Eteindre).
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f1 $(date '+%F %T')"
+echo "fusion-2005-session f2 $(date '+%F %T')"
 P="$HOME/.local/bin/ptolemy-ports"
+D=$(sed -n 's/^disk //p' "$HOME/.config/Ptolemy-Ports/prefs" 2>/dev/null | tail -1)
+dit() {                        # le dire a l'ecran, puis rendre la main
+  echo "$1"
+  if command -v xmessage >/dev/null 2>&1 ; then
+    xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion (30 secondes, ou le bouton)."
+  else sleep 5 ; fi
+}
 xsetroot -solid black 2>/dev/null
-if [ -x "$P" ] ; then
-  "$P" ; echo "ptolemy-ports a rendu $?"
+if [ ! -x "$P" ] ; then
+  dit "Ptolemy-Ports n'est pas installe pour cet utilisateur : $P."
+elif [ -z "$D" ] || [ ! -e "$D" ] ; then
+  dit "Le disque Mac de Ptolemy-Ports manque : ${D:-aucun dans ses reglages}. A regler dans une session Trinity."
 else
-  echo "absent : $P"
-  M="Ptolemy-Ports n'est pas installe pour cet utilisateur : $P. Retour a l'ecran de connexion dans 20 secondes."
-  if command -v xmessage >/dev/null 2>&1 ; then xmessage -center -timeout 20 "$M" ; else sleep 5 ; fi
+  echo "disque : $D"
+  "$P" ; echo "ptolemy-ports a rendu $?"
 fi
 echo "fin $(date '+%F %T')"
 FIN
@@ -255,8 +314,15 @@ for c in parted mkfs.btrfs mkfs.vfat rsync btrfs wipefs ; do
   command -v $c >/dev/null || stop "commande absente : $c"
 done
 MOI=$(readlink -f "$0") ; CONF=${SRC%/}/etc/cloner.conf
-if [ -f "${MOI%/*}/cloner.conf" ] && [ "${MOI%/*}" != "${SRC%/}/etc" ] ; then
-  CONF_NEUF=${MOI%/*}/cloner.conf ; CONF=$CONF_NEUF
+# Un cloner.conf pose a cote du script (le navigateur a pu le nommer "cloner(1).conf")
+# remplace celui qui est installe s'il est plus recent : le plus recent gagne.
+if [ "${MOI%/*}" != "${SRC%/}/etc" ] ; then
+  for f in "${MOI%/*}"/cloner*.conf ; do
+    [ -f "$f" ] || continue
+    { [ -n "$CONF_NEUF" ] && [ ! "$f" -nt "$CONF_NEUF" ] ; } || CONF_NEUF=$f
+  done
+  if [ -n "$CONF_NEUF" ] && [ -f "$CONF" ] && [ ! "$CONF_NEUF" -nt "$CONF" ] ; then CONF_NEUF="" ; fi
+  [ -n "$CONF_NEUF" ] && CONF=$CONF_NEUF
 fi
 [ -f "$CONF" ] && lire_conf "$CONF"
 
@@ -312,8 +378,8 @@ if [ -d "${SRC%/}$WEB" ] ; then
 fi
 [ "$SITE" = o ] && GENRE="SERVEUR (avec le site)" || GENRE="POSTE (sans le site)"
 
-# --- 3. Ce qui ne voyage pas (Dropbox ne voyage JAMAIS) ----------------------
-cat > "$EXC" <<'FIN'
+# --- 3. Ce qui ne voyage pas (Dropbox ne voyage JAMAIS, sauf "garder=") ------
+mapfile -t TOUS <<'FIN'
 /mnt/*
 /media/*
 /tmp/*
@@ -331,18 +397,62 @@ cat > "$EXC" <<'FIN'
 /home/*/.local/share/keyrings/
 /home/*/.cache/
 FIN
-[ ${#EXCLUS[@]} -gt 0 ] && printf '%s\n' "${EXCLUS[@]}" >> "$EXC"
+TOUS+=("${EXCLUS[@]}")
 if [ "$SITE" = o ] ; then
-  [ ${#EXCLUS_S[@]} -gt 0 ] && printf '%s\n' "${EXCLUS_S[@]}" >> "$EXC"
+  TOUS+=("${EXCLUS_S[@]}")
 else
-  printf '%s\n' "${WEB%/*}/*" "/etc/letsencrypt/" >> "$EXC"
-  [ ${#EXCLUS_P[@]} -gt 0 ] && printf '%s\n' "${EXCLUS_P[@]}" >> "$EXC"
+  [ -n "${WEB%/*}" ] || stop "dossier du site sans dossier parent : $WEB"
+  TOUS+=("${WEB%/*}/*" "/etc/letsencrypt/" "${EXCLUS_P[@]}")
+fi
+disques_pp > "$TIG"            # l'historique de Ptolemy-Ports : des clones btrfs, que rsync
+while IFS= read -r d ; do      # recopierait en entier. Jamais dans un clone.
+  TOUS+=("$(motif "$(historique_de "$d")")/")
+done < "$TIG"
+garder_regles > "$EXC" ; printf '%s\n' "${TOUS[@]}" >> "$EXC"
+
+# --- 4. Mesure, AVANT toute ecriture (pour M aussi) --------------------------
+titre "Mesure de ce qu'il faut copier (rien n'est modifie ; une minute ou deux)"
+RS="rsync -axHAXS --numeric-ids --delete --exclude-from=$EXC"
+VIDE=$(mktemp -d) || stop "dossier temporaire"
+R=$($RS -8 --dry-run --stats --out-format='%n' "${SRC%/}/" "$VIDE/" 2>/dev/null |
+  awk -v liste="$TIG" '
+    BEGIN { while ((getline l < liste) > 0) { sub(/^\//, "", l) ; d[l "/"] = 1 } }
+    ($0 in d) { print "voyage:/" substr($0, 1, length($0) - 1) }
+    /^Total file size/ { gsub(",", "", $4) ; print "taille:" $4 }')
+BESOIN=$(sed -n 's/^taille://p' <<< "$R") ; VOYAGE=$(sed -n 's/^voyage://p' <<< "$R")
+case "$BESOIN" in ''|*[!0-9]*) stop "mesure impossible" ;; esac
+case "$A" in
+  T) PLACE=$(( $(lsblk -dnbo SIZE "$D") - 303*1048576 )) ;;
+  C) PLACE=$(lsblk -bno SIZE "$(trouve "$D" LABEL LINUX)") ;;
+  *) PLACE=$(lsblk -bno SIZE "$(trouve "$D" LABEL MASTER_ROOT)") ;;
+esac
+case "$PLACE" in ''|*[!0-9]*) stop "taille de la cible inconnue" ;; esac
+TIGRE=()
+while IFS= read -r d ; do
+  if grep -qxF "$d" <<< "$VOYAGE" ; then
+    o=$(du -sb "${SRC%/}$d" 2>/dev/null | cut -f1)
+    TIGRE+=(" Tiger  : $d ($(go "$o")) VOYAGE avec le clone")
+  else
+    TIGRE+=(" Tiger  : $d ne voyage PAS (exclu, absent ou sur un autre disque) :"
+            "          sur le clone, la session Fusion-2005 dira que le disque manque.")
+  fi
+  TIGRE+=("          Son historique (Ptolemy-Ports) n'est jamais copie.")
+done < "$TIG"
+[ ${#TIGRE[@]} -gt 0 ] || TIGRE=(" Tiger  : aucun disque Mac dans les reglages de Ptolemy-Ports ici.")
+echo " A copier : $(go "$BESOIN")   Place sur la cible : $(go "$PLACE")"
+if [ "$BESOIN" -gt "$PLACE" ] ; then
+  echo " Plus gros que la cible : seule la compression peut le faire tenir."
+  echo " Si cela ne tient pas, la cible restera incomplete."
+  read -r -p " Essayer quand meme ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
 fi
 
-# --- 4. Confirmation ---------------------------------------------------------
+# --- 4 bis. Confirmation -----------------------------------------------------
 titre "Recapitulatif"
 echo " Cible  : $D  $(lsblk -dno SIZE,MODEL "$D" | tr -s ' ')"
 echo " Clone  : $GENRE"
+echo " Taille : $(go "$BESOIN") a copier, $(go "$PLACE") sur la cible"
+printf '%s\n' "${TIGRE[@]}"
+for d in "${GARDER[@]}" ; do [ -d "${SRC%/}$d" ] && echo " Garde  : $d" ; done
 case "$A" in
   M) echo " Action : mise a jour du clone existant" ; MOT=o
      [ -z "$USB" ] && { MOT=OUI ; echo " ATTENTION : disque interne. Le systeme qui y est installe" \
@@ -411,18 +521,6 @@ if [ "$(findmnt -no FSTYPE "$SRC")" = btrfs ] ; then
   DE=$PHOTO/
 else
   DE=${SRC%/}/ ; echo "(systeme non btrfs : copie a chaud, comme le VQ6)"
-fi
-RS="rsync -axHAXS --numeric-ids --delete --exclude-from=$EXC"
-
-if [ "$A" != M ] ; then        # la place suffit-elle ?
-  titre "Mesure de ce qu'il faut copier"
-  BESOIN=$($RS --dry-run --stats "$DE" "$DEST/" | awk '/^Total file size/{gsub(",","",$4);print $4}')
-  PLACE=$(lsblk -bno SIZE "$ROOT")
-  echo " A copier : $((BESOIN/1000000000)) Go   Cible : $((PLACE/1000000000)) Go"
-  if [ "$BESOIN" -gt "$PLACE" ] ; then
-    echo " Plus gros que la cible : seule la compression peut le faire tenir."
-    read -r -p " Essayer quand meme ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
-  fi
 fi
 
 # --- 7. Copie, puis verifications --------------------------------------------
