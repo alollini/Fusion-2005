@@ -1,5 +1,5 @@
 #!/bin/bash
-# cloner.sh (Fusion-2005 f2) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 f3) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
@@ -14,7 +14,9 @@
 # Ne propose jamais le disque sur lequel le systeme tourne.
 set -u
 export LC_ALL=C
-VERSION=f2
+umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
+                               # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
+VERSION=f3
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
@@ -141,6 +143,7 @@ Terminal=true
 Icon=drive-removable-media-usb
 Categories=System;
 FIN
+  chmod 644 "$b/usr/share/applications/cloner.desktop"     # recrit, il gardait ses anciens droits
   for d in "$b"/home/*/Bureau "$b"/home/*/Desktop ; do
     [ -d "$d" ] && install -m 755 -o "$(stat -c %u "$d")" -g "$(stat -c %g "$d")" \
       "$b/usr/share/applications/cloner.desktop" "$d/Cloner.desktop"
@@ -151,14 +154,14 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN'
 #!/bin/sh
-# fusion-2005-session (f2, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f3, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports seul a l'ecran : ni bureau, ni gestionnaire de fenetres, donc
 # personne pour lui prendre une touche ou un coin d'ecran. Quand il s'arrete,
 # la session se ferme : retour a l'ecran de connexion.
 # En sortir : eteindre le Mac dans Tiger (menu Pomme, Eteindre).
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f2 $(date '+%F %T')"
+echo "fusion-2005-session f3 $(date '+%F %T')"
 P="$HOME/.local/bin/ptolemy-ports"
 D=$(sed -n 's/^disk //p' "$HOME/.config/Ptolemy-Ports/prefs" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -189,8 +192,14 @@ Name=Fusion-2005
 Comment=Mac OS X Tiger seul a l'ecran, sans bureau (essai)
 Exec=/usr/local/bin/fusion-2005-session
 FIN
+    # L'ecran de connexion (TDM) lit ce fichier en root pour dresser sa liste, puis au
+    # nom de l'utilisateur pour lancer la session. Ferme a l'utilisateur, la session est
+    # proposee mais ne part pas : Xsession recoit un nom vide (vu par Alex, f1).
+    # Un fichier qui existe garde ses droits quand on le recrit : les redonner.
+    chmod 644 "$d/fusion-2005.desktop" && chmod a+rx "$d" || stop "session Fusion"
   done
 }
+ferme() { [ -e "$1" ] && [ -z "$(find "$1" -maxdepth 0 -perm -o=r 2>/dev/null)" ] ; }   # les autres ne le lisent pas
 perso() { cat <<'FIN_PERSO'
 #!/bin/bash
 # personnaliser.sh - donne a un clone Q4OS son nom, son utilisateur, son mot
@@ -453,6 +462,11 @@ echo " Clone  : $GENRE"
 echo " Taille : $(go "$BESOIN") a copier, $(go "$PLACE") sur la cible"
 printf '%s\n' "${TIGRE[@]}"
 for d in "${GARDER[@]}" ; do [ -d "${SRC%/}$d" ] && echo " Garde  : $d" ; done
+if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle ?
+  f=${SRC%/}/usr/share/xsessions/fusion-2005.desktop
+  echo " Fusion : session \"Fusion-2005\" a l'ecran de connexion."
+  ferme "$f" && echo "          Son fichier est FERME a l'utilisateur (droits $(stat -c %a "$f")) : il sera rouvert."
+fi
 case "$A" in
   M) echo " Action : mise a jour du clone existant" ; MOT=o
      [ -z "$USB" ] && { MOT=OUI ; echo " ATTENTION : disque interne. Le systeme qui y est installe" \

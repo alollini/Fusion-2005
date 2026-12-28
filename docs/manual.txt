@@ -62,6 +62,15 @@ The lab (Ubuntu 24.04 or Debian 13, root, loop devices):
   and GRUB is never tried.
   The session: Xvfb :9, no window manager, HOME a test folder where
   Ptolemy-Ports' .run was installed, PP_NOGUI=1, then xwininfo -root -tree.
+  TRAP: the lab's root has umask 022. Run the cloner there under umask
+  027 and 077 as well, and look at the rights of what it wrote (f3).
+  The login screen, in two pieces (Trinity's is not in Debian). TDM's
+  own reader: tdm/backend/inifile.c and the loop of StartClient in
+  client.c, from the copy github.com/Fat-Zer/tdebase, commit 0faedba
+  (2016; the project's own site refuses robots), built with five small
+  stand-ins and run as "nobody" on the clone's session file. Then
+  Debian's /etc/X11/Xsession (package x11-common), given what that
+  reader returned.
 
 
 3. WHAT EXISTS ALREADY (28 Dec 2026)
@@ -133,6 +142,10 @@ Cmd-C, Cmd-V everywhere (Alex, a capital point). The rule is in the UX
   Cmd-V, Ctrl-C untouched); characters typed are those of Tiger's
   keyboard, Option included; each copy goes into Tiger's clipboard at
   once, so it outlives its program.
+  Not rules yet (the guidelines' keeper, 28 Dec): a key for "paste
+  without formatting" (draft 7 has the contextual menu's item only) and
+  "what is copied outlives its program". They are Alex's wishes for
+  Fusion; he says them for the guidelines, or they stay here.
 
 "Applications Linux" (Alex): a folder in Tiger with one small application
   and its icon for each program installed on Debian, to start it or to
@@ -179,7 +192,10 @@ Who does what (ORCHESTRE 006, Coordination, 28 Dec).
   Settings: one file and one logic for each emulator; the Aqua panel
   "Inception" is one more face on that file, comes last, and the window
   of today stays as the rescue.
-  Expose: in Tiger and Classic, Tiger's alone.
+  Expose: in Tiger and Classic, Tiger's alone. Done already
+  (classic-mac-tools, 28 Dec): in Classic, UX fixer d12 turns off and
+  greys its corners, "show the desktop" and Expose; it keeps there only
+  the solid moving of windows (seen by PP).
   The cloner's home is here; the VQ9 guides and cloner-r2.sh given by
   Coordination are frozen.
 
@@ -244,12 +260,16 @@ At the host's start (Alex): address zero for the emulators; performance
   ORCHESTRE 006): TDEPowersave's profile "dynamic" kept the Mac Pro 2013
   at 1.2 GHz, and does so in a new clone. In the session without a
   desktop TDEPowersave does not run at all: nothing holds the processor
-  down, and nothing sets it either. To do, f3: a rule of the system
+  down, and nothing sets it either. To do, later: a rule of the system
   itself, the same in every session: on mains, full speed; on battery,
   the kernel's own choice. Not seen yet: what a clone's processor does
   in the session.
-  (proposed) Address zero lowers a protection of the kernel for the
-  whole computer: give it to SSS alone if that can be done. 70 %.
+  Address zero: nothing is set, Debian's protection stays (SSS's ANSWER
+  9, 28 Dec). SSS's .run has a second engine that needs no address zero
+  and takes it by itself when zero is refused: about 20 % slower on
+  memory loops; the engine common with PP does not need it. A capability
+  on the file alone would also open raw devices to a program that runs
+  Mac code: SSS advises against it. Alex decides if the 20 % matter.
 
 Nothing personal in the repository, everything personal for Alex
   (Alex, 28 Dec: the repository is public, his thread is private, and the
@@ -296,10 +316,35 @@ The session without a desktop, first form (f1, on trial; only with
   of sessions: /usr/local/bin/fusion-2005-session runs the user's
   ~/.local/bin/ptolemy-ports and nothing else, no window manager; when it
   ends the session closes. Its log: ~/.fusion-2005-session.log. PP's
-  settings are not touched. Seen in the lab with p10: with no window
-  manager its window takes the whole screen by itself (1280x800+0+0 on a
-  1280x800 screen, setting "screen win/0/0"). Not seen: a real login
-  screen (does Trinity's show the line?), a real Tiger disk, keys.
+  settings are not touched. Seen in the lab with p10, started by
+  Debian's Xsession as a login screen does, no window manager, a
+  1440x900 screen: "screen dga/0/0" gives 1440x900+0+0, "screen win/0/0"
+  gives 1440x896+0+2; when PP stops, the session is over. A disk that is
+  no Mac disk: PP shows its own settings window, with Quit.
+  The cloner installs itself on its source before the picture: the line
+  "Fusion-2005" is on the source's login screen too.
+
+Alex's first trial (28 Dec; a key made by f1 on the Mac Pro 2013, started
+  on a MacBook Air). Seen by him: the key starts through EFI and GRUB
+  (GRUB's menu still shows: it is the host, to hide one day); Trinity's
+  login screen lists "Fusion-2005"; chosen, it does not start: 'Xsession:
+  unable to launch "" X session --- "" not found; falling back to
+  default session', then Trinity. From Trinity on that key, PP p10 runs
+  Tiger at an acceptable speed, 1440x900. His UNIX folder was missing
+  (f1 had no garder=).
+  Why it did not start, as far as the lab can tell (75 %). TDM reads the
+  session's file as root to draw its menu, then again as the user, once
+  it has become him, to find "Exec" (client.c); if he cannot read it,
+  TDM gives Xsession an empty name: that very message (lab, word for
+  word). f1 and f2 wrote the file with what the caller's umask leaves:
+  under 027, "640 root", and a new /usr/share/xsessions "750" (lab; the
+  lab's own umask is 022, so the lab never saw it). Not known: the umask
+  on Alex's Mac Pro, and whether his TDM still reads as the 2016 copy.
+  f3: umask 022 for the whole script; the session's files 644 and their
+  folders open each time (a file written again keeps its old rights);
+  the summary says if the file found was closed: Alex's next run tells.
+  Not seen yet: the session started by a real login screen, a real Tiger
+  disk in it, keys and corners, sound, Wi-Fi.
 
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
@@ -318,7 +363,7 @@ Releases are signed (Alex) with the SSH key of the four other
 ----------------------------
 README.md          the page GitHub shows
 CLAUDE.md          rules for Claude
-version.txt        first line: the version (f2)
+version.txt        first line: the version (f3)
 cloner/cloner.sh   the cloner; it carries personnaliser.sh and the
                    session's script inside itself, so that every clone
                    has them
@@ -347,8 +392,8 @@ in docs/threads.txt; 3 and 6 are ours.
    Classic and Photoshop 7 that save, save as, revert and find their
    pictures again, a whole day.                               [to do]
  3 The session without a desktop: PP full screen from the start.
-   [f1, f2: a first form, right in the lab; Alex tries it on a key and
-   a MacBook Air]
+   [f3: a first form. Alex, MacBook Air, key by f1: listed by the
+   login screen, not started. Mended in f3: to try again]
  4 The Firefox window.                                        [to do]
  5 The second screen. Nothing in PP today; the PowerBook's card has two
    outputs and Tiger knows two screens. 60 %.                 [to do]
@@ -362,9 +407,10 @@ Tiger, then his 2 TB disk read-only, when PP has answered REQUEST 1;
 3. classic-mac-tools' installer, once it works under 8.1. The rest
 waits. One trial at most at the end of a round.
 
-Here: f2 (28 Dec) has the cloner and the first session. Next, after
-Alex's trial: what it shows; then performance on mains (section 4), and
-Wi-Fi, brightness, volume and sleep in that session.
+Here: f3 (28 Dec): the cloner, and a session that Alex's second trial
+must show starting. Next: what that trial shows (keys, corners, sound,
+Wi-Fi); then performance on mains (section 4), and Wi-Fi, brightness,
+volume and sleep in that session; GRUB's menu out of sight.
 
 
 7. CAUTIONS AND TRAPS
@@ -394,8 +440,11 @@ Wi-Fi, brightness, volume and sleep in that session.
   come up.
 - cloner-r2.sh, limits said by its author: GRUB's installation and the
   ejection were not tried in a lab; Alex has since started a MacBook Air
-  on a key made with it. "M" on an inside disk replaces the installed
-  system, user included.
+  on a key made with it, and on one made by f1 (28 Dec). "M" on an
+  inside disk replaces the installed system, user included.
+- What the cloner writes must not depend on who runs it: its umask is
+  022 since f3, and a file that is written again (cat > file) keeps its
+  old rights: give them each time. Private files say so (600, 700).
 
 
 8. NEVER IN THE REPOSITORY
@@ -418,6 +467,12 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-28  f3, after Alex's first trial (key by f1, MacBook Air: it
+            starts, "Fusion-2005" is listed and does not start): the
+            session's files readable by the user whatever the caller's
+            umask; the summary tells what it found. Lab: umask 027 and
+            077, T, M, C; TDM's reader; Debian's Xsession with p10.
+            SSS's ANSWER 9 and classic-mac-tools' on 8c: written, closed.
 2026-12-28  f2, after Coordination's reading of f1: PP's history left
             out of every clone; the measure before any write, for M
             too; "site=/srv" refused; the summary says whether the

@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f2) - le clonage en un seul script
+CLONER (Fusion-2005 f3) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -86,11 +86,20 @@ CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (28 decembre 2026)
   exclusions, mise a jour, partition LINUX, refus et abandons, cloner.conf,
   le refus d'un clone trop gros avant toute ecriture (T, C et M), le
   dossier garde dans Dropbox, l'historique laisse de cote.
-  La session Fusion-2005 : essayee sans bureau sur un ecran simule, avec
-  Ptolemy-Ports p10 : disque Mac absent (elle le dit), present (il est
-  lance, et sa fenetre prend tout l'ecran). Pas sur une vraie machine.
+  Le cloner lance par un compte aux droits stricts (umask 027, 077) :
+  ce qu'il ecrit reste lisible par l'utilisateur (f3).
+  La session Fusion-2005 : essayee sans bureau sur un ecran simule de
+  1440x900, lancee par le Xsession de Debian comme le fait l'ecran de
+  connexion, avec Ptolemy-Ports p10 : disque Mac absent (elle le dit),
+  present (il est lance, plein ecran ; a son arret la session se ferme).
+  Sur une vraie machine (Alex, 28 decembre, cle faite par f1, MacBook
+  Air) : la cle demarre (EFI, GRUB) ; "Fusion-2005" est dans la liste
+  des sessions ; choisie, elle ne partait pas (son fichier etait ferme a
+  l'utilisateur : corrige en f3, A REVOIR sur la machine). Ptolemy-Ports
+  p10, lance depuis la session Trinity de la cle : vitesse acceptable.
   PAS essaye ici : la partition EFI (le labo ne sait pas la monter),
-  l'installation de GRUB, l'ejection, un vrai Mac.
+  l'installation de GRUB, l'ejection ; la session lancee par un vrai
+  ecran de connexion.
   Mise a jour (M) d'un DISQUE INTERNE : elle remplace le systeme installe,
   utilisateur compris. Le script le dit et demande OUI.
 ==============================================================================
