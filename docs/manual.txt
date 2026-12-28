@@ -1,0 +1,310 @@
+Fusion-2005 - manual                                        docs/manual.txt
+==========================================================================
+Everything needed to take the project up again from nothing. Percentages
+are confidence guesses. "Seen" = checked by us; "says X" = X's own words,
+not checked by us. "(Alex)" = his decision; "(proposed)" = ours, waiting
+for his yes.
+
+ 1 The project in one page      6 The plan, and where we are
+ 2 Starting again from zero     7 Cautions and traps
+ 3 What exists already          8 Never in the repository
+ 4 Decisions and why            9 Open questions
+ 5 Files, versions, releases   10 Changelog
+
+
+1. THE PROJECT IN ONE PAGE
+--------------------------
+Alex's wish (28 Dec 2026): one computer, one screen, one system. Mac OS X
+Tiger 10.4.11 and its Finder are the desktop, with Classic for QuarkXPress
+3.32 and Omnis 7, Photoshop 7 with its two filters, and a current Firefox,
+all windows equal. The host is never seen.
+
+How: no new operating system. Debian starts without any desktop and gives
+the whole screen to Ptolemy-Ports (PP), which runs Tiger. Debian keeps
+what Tiger can no longer do safely: network, cryptography, the web.
+
+This repository: the tool that builds the bootable USB key, from A to Z,
+from a working Q4OS computer. Its first form is the cloner script of
+Alex's project "linux save old macs".
+
+Not here: the emulator (PP), Mac OS 9.0.4 alone (SSS), the tools that run
+inside Mac OS (classic-mac-tools), the update for Tiger "10.4.13 alollini"
+(PP). They are asked by mailbox.
+
+
+2. STARTING AGAIN FROM ZERO
+---------------------------
+Read: CLAUDE.md, this file, docs/threads.txt here and the mailboxes that
+CLAUDE.md names. Then, in PP: docs/manual.txt sections 3, 4 and 7 (what
+its folders, disks, history and Tools do today).
+
+The conversation where this began is Alex's thread "Fusion-2005" on
+claude.ai. Nothing more is held there than here.
+
+The cloner: Alex's file cloner-r2.sh (VQ9, revision 2), 404 lines. It is
+NOT in the repository yet: see section 9, first question.
+
+
+3. WHAT EXISTS ALREADY (28 Dec 2026)
+------------------------------------
+Read in PP's manual (p9) and SSS's roadmap (r86); not tried by us.
+
+Tiger, Finder, Expose, Dashboard   PP on Linux amd64 since p2. Quartz
+                                   Extreme and Core Image right in PP's
+                                   lab (p5), on trial on real cards.
+Photoshop 7 and its filters        seen by Alex in Ptolemy on his M4;
+                                   not yet on his Mac Pro 2013.
+QuarkXPress, Omnis                 Classic in Tiger works (Alex); its 68k
+                                   at full speed since p8.
+Mac OS 9.0.4 alone, 68k            SSS and its Basilisk II, r83 at work.
+Resource forks outside HFS+        the "._" rule, the same in SSS,
+                                   Basilisk II and PP; 1,364 checks.
+Shared folders in Tiger            PP: an NFS 3 server inside the
+                                   program, several folders, a disk's
+                                   icon, a Trash. No locks, no links,
+                                   mounted 25 s after the start, 25 MB/s.
+HFS+ journaled disks               PP gives a USB disk whole to Tiger,
+                                   which writes it itself. Never tried
+                                   on a real disk in PP.
+History                            PP: states of the Tiger disk each
+                                   hour, by btrfs clones of its bands.
+Several processors                 PP: one, two or four G4s (p8).
+The web by the host                PP: Safari through SSS's module.
+Clipboard                          PP: text both ways, exchanged when
+                                   the window comes to or leaves the
+                                   front.
+A clonable key                     cloner-r2.sh: Alex has made a key
+                                   with it and started a MacBook Air.
+
+
+4. DECISIONS AND WHY
+--------------------
+All 28 Dec 2026.
+
+The name (Alex): Fusion-2005. 2005 is Tiger's year. "FusionOS" is
+  another company's server system.
+
+No new system: an assembly. A system binary-compatible with Mac OS 9 and
+  Tiger is out of one person's reach; the bricks exist.
+
+The host is never seen (Alex). PP full screen is the only screen. No
+  windowed mode, so no Ctrl-Return. No key and no screen corner is taken
+  by the host: there is no desktop and no window manager under Tiger to
+  take them. The host's pointer is never seen.
+  (proposed) One rescue key to the host's settings window and one to a
+  text console: an Aqua panel cannot open when Tiger does not start.
+
+A host program is a Tiger window (Alex: no seam, Expose all windows and
+  desktop, the Dock, started from the Dock). How (proposed): a small
+  Tiger application; its window shows the picture of the host program,
+  which runs on a hidden screen of the host; the picture goes through
+  PP's 3D card, not through the emulated processor; clicks and keys go
+  back by a door. Being a true Tiger window, shadow, Expose and the Dock
+  are Tiger's own work. Cutting a hole for a host window was dropped: a
+  seam would always show and Expose could not follow. 70 % for picture,
+  keys and mouse; 65 % for a faithful Expose and Dock: to prove in PP's
+  lab with a test picture before Firefox.
+  The pointer there is Tiger's, in the shape the program asks for.
+
+Cmd-C, Cmd-V everywhere (Alex, a capital point). The Tiger application
+  translates: Firefox gets Ctrl for every Cmd shortcut; the terminal gets
+  copy and paste for Cmd-C and Cmd-V, and Ctrl-C stays the interrupt.
+  Characters typed are those of Tiger's keyboard, Option included.
+  Paste without formatting: Ctrl-Opt-Cmd-V. What is copied stays
+  available after its program has quit: each copy goes into Tiger's
+  clipboard at once.
+
+"Applications Linux" (Alex): a folder in Tiger with one small application
+  and its icon for each program installed on Debian, to start it or to
+  put it in the Dock.
+
+The disks (Alex). Tiger starts on its sparsebundle, which keeps System,
+  Library, Applications and Applications (Mac OS 9). The host's "/" is
+  one more hard disk on Tiger's desktop, named "Fusion", where work can
+  be put anywhere. The shared folder "UNIX" is obsolete here; it stays
+  on Alex's other hosts.
+  Why the sparsebundle stays: Tiger starts on HFS+ only; its bands are
+  plain files on btrfs (compression, rsync, PP's history).
+  The two roots cannot be one: each system needs its own /usr, /bin,
+  /etc.
+
+One user, one home (Alex). The home of the Tiger disk's user and
+  /home/alex become one folder on btrfs, under Tiger's name for the
+  user, with Tiger's folder names (Desktop, Documents, Pictures, Movies,
+  Downloads) for both systems.
+  (proposed) At first its Library stays in the sparsebundle, linked from
+  the home: licences, keychains and Mail's database need file locks that
+  PP's sharing has not got yet. It moves once locks are proven.
+
+Real disks are never mounted by Linux. Linux writes a journaled HFS+
+  volume only with "force", at one's own risk. PP gives the disk whole
+  to Tiger: Apple's code writes the journal.
+
+Time Machine. The Tiger disk: PP's history. The work on btrfs
+  (proposed): snapshots each hour, seen as dated folders on the Fusion
+  disk; to restore is to drag the file back, forks included. A copy to
+  an outside disk is needed too: a history on the same disk protects
+  from mistakes, not from the death of the disk. 85 %.
+
+The update for Tiger, "10.4.13 alollini" (Alex): one package for every
+  change, check, setting and new part in Tiger. Three layers, and an
+  installer that sees where it runs:
+    any Tiger, a real G4 or G5 too   the space bar's quick look; WebP in
+                                     QuickTime (Photoshop 7 needs its own
+                                     plug-in); paste without formatting;
+                                     a new Cmd-F
+    PP only                          battery, clock, Mail and all
+                                     connections by the host, the Aqua
+                                     settings panel, the clipboard
+    Fusion only                      the Fusion disk, host programs as
+                                     windows, Applications Linux
+  Its home is PP (Alex, 28 Dec, there).
+
+The battery (answer to Alex's question): give the figures to Tiger's own
+  tool. PP emulates a PowerBook G4: if its power chip reports the host's
+  battery, Tiger's menu shows percent and mains by itself, and Energy
+  Saver knows too. A new tool only if this fails. 70 %.
+
+The clock (Alex: perfect agreement with Debian). (proposed) The emulated
+  clock is the host's, and PP itself answers Tiger's network time
+  requests with the host's time: Tiger's own setting keeps working, with
+  no traffic outside. 85 %.
+
+Dashboard widgets (Alex: weather, dictionary, currencies, units).
+  Dictionary and units need no network. Weather and currencies ask
+  servers that no longer answer (from memory, 80 %): the cure is not a
+  connection but an answer in the old format, given by the host from a
+  present source, or the widgets changed (they are HTML). To study.
+
+Everything on the card (Alex): effects, window drags, Dashboard's layer,
+  Expose, all by the host's graphics card. That is PP's M3; here we only
+  ask for a proof on each of Alex's computers, written in PP's log.
+
+Expose for all (Alex): Tiger's Expose is the only one. Classic windows
+  and host programs are Tiger windows, so it takes them. UX fixer's own
+  Expose is for Mac OS 9 alone and must stay off in Classic. To check
+  with classic-mac-tools.
+
+Dashboard on the middle button (answer): (proposed) PP hands the middle
+  button to Tiger as button 3 and Tiger's own settings give it to
+  Dashboard. F13 stays in SSS only, where Mac OS 9 has no such setting.
+  85 %.
+
+Settings in Aqua, "Inception" (Alex): a panel in Tiger's System
+  Preferences showing every setting, each marked: nothing to restart,
+  Classic, Tiger, or the whole host.
+
+Searching (Alex): Tiger's search tools must not dig in the host. A new
+  Cmd-F in the manner of Find Any File: instant, from an index of names,
+  paths, types, creators and dates that the host keeps up to date as
+  files change; icons drawn afterwards; drag, Option-drag to copy, right
+  button to show in the Finder. On a real Mac the same window searches
+  the HFS+ catalog.
+
+At the host's start (Alex): address zero for the emulators; performance
+  mode when on mains.
+  (proposed) Address zero lowers a protection of the kernel for the
+  whole computer: give it to SSS alone if that can be done. 70 %.
+
+The builder (Alex): one program, perhaps in a terminal, that makes the
+  key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
+  Tiger disk, Firefox with its passwords, the Wi-Fi connections, the
+  cloner itself.
+  (proposed) It grows from the cloner: clone as today, add a "Fusion"
+  session (PP full screen, no desktop), put in the Tiger disk and the
+  update, join the two homes. Trinity stays as a rescue session until
+  Fusion has proven itself, then goes.
+
+Releases are signed (Alex) with the SSH key of the four other
+  repositories: secret SIGNING_KEY, signed tag made by the workflow.
+
+
+5. FILES, VERSIONS, RELEASES
+----------------------------
+README.md          the page GitHub shows
+CLAUDE.md          rules for Claude
+version.txt        first line: f0 (nothing published), then f1, f2...
+docs/manual.txt    this file
+docs/threads.txt   the mailbox
+.github/workflows/publier.yml
+                   "Build and release", started by Alex only. Unchecked:
+                   checks and a package kept one day. Checked: a release
+                   with a signed tag. It needs the secret SIGNING_KEY.
+To come: cloner/ (the script and its notice), docs/release-notes/fN.md.
+
+
+6. THE PLAN, AND WHERE WE ARE
+-----------------------------
+The order agreed with Alex (28 Dec). 1, 2, 4 and 5 are PP's work, asked
+in docs/threads.txt; 3 and 6 are ours.
+ 1 A real USB disk in PP p9, read-only first: Alex's 2 TB disk holds
+   nearly all his work. This alone may give him what he needs for a day
+   of real work.                                              [to do]
+ 2 The Fusion disk "for work", and the saving trial: QuarkXPress in
+   Classic and Photoshop 7 that save, save as, revert and find their
+   pictures again, a whole day.                               [to do]
+ 3 The session without a desktop: PP full screen from the start. [to do]
+ 4 The Firefox window.                                        [to do]
+ 5 The second screen. Nothing in PP today; the PowerBook's card has two
+   outputs and Tiger knows two screens. 60 %.                 [to do]
+ 6 The snapshots.                                             [to do]
+Alex will not spend a day of trial work before he has full access to all
+his work on disks: 1 and 2 come first.
+
+Here, first: the cloner in the repository (section 9), then the "Fusion"
+session added to a clone (3), tried on a key without importance.
+
+
+7. CAUTIONS AND TRAPS
+---------------------
+- The Fusion disk shows the host's "/". PP runs as the user, so Tiger
+  writes only where the user may: the rest is seen and protected. The
+  Finder's own files and the Trash must be kept aside where a folder is
+  not the user's.
+- /proc, /sys, /dev and /run must be hidden from Tiger: a search of the
+  whole disk would get lost there.
+- (proposed) Hidden too by default: ~/.ssh, the Firefox profile, the
+  keyrings. Tiger has had no security update since 2009; and no more web
+  browsing from inside Tiger on this computer.
+- Dropbox's folder keeps the rule "for Dropbox" inside the Fusion disk,
+  or "._" files would travel to Alex's other computers.
+- The home must be mounted before the session opens, not 25 s after.
+- What Trinity did without a word must be done from Tiger: choosing a
+  Wi-Fi network (Tiger's own menu cannot be fed: a small menu of ours),
+  brightness, volume, sleep when the lid closes.
+- The key will carry every password. Not encrypted and lost, it gives
+  everything away. Encryption: Alex to decide.
+- cloner-r2.sh, limits said by its author: GRUB's installation and the
+  ejection were not tried in a lab; Alex has since started a MacBook Air
+  on a key made with it. "M" on an inside disk replaces the installed
+  system, user included.
+
+
+8. NEVER IN THE REPOSITORY
+--------------------------
+See CLAUDE.md. Alex's archive linux-save-old-macs-VQ9-r2.zip (29 files,
+his guides to install, clone and restore) was read on 28 Dec: no
+password and no key in it, but the firewall's rules, the database's
+layout and the way to restore his server. None of it is published. Its
+guide 2 (the workstation key) could be, after a reading, if Alex wants.
+
+
+9. OPEN QUESTIONS
+-----------------
+- The cloner as it is names a file of Alex's web site, his server and a
+  relative. Asked on 28 Dec: publish as it is, or with these three lines
+  made neutral? Until his answer it stays out.
+- The licence of this repository: Alex to say (PP is GPL-2.0-or-later).
+- Library in the sparsebundle at first: Alex has not answered.
+- Encryption of the key.
+- Which formats after WebP (AVIF, HEIC: heavy on a real G4, the host's
+  work in PP).
+- Where the new tools for any Tiger live: PP's update or
+  classic-mac-tools. Asked by mailbox.
+
+
+10. CHANGELOG
+-------------
+2026-12-28  The repository (made by Alex), README, CLAUDE.md, this
+            manual, the mailbox with nine requests, the workflow with the
+            signed tag. No cloner yet.
