@@ -126,13 +126,13 @@ A host program is a Tiger window (Alex: no seam, Expose all windows and
   lab with a test picture before Firefox.
   The pointer there is Tiger's, in the shape the program asks for.
 
-Cmd-C, Cmd-V everywhere (Alex, a capital point). The Tiger application
-  translates: Firefox gets Ctrl for every Cmd shortcut; the terminal gets
-  copy and paste for Cmd-C and Cmd-V, and Ctrl-C stays the interrupt.
-  Characters typed are those of Tiger's keyboard, Option included.
-  Paste without formatting: Ctrl-Opt-Cmd-V. What is copied stays
-  available after its program has quit: each copy goes into Tiger's
-  clipboard at once.
+Cmd-C, Cmd-V everywhere (Alex, a capital point). The rule is in the UX
+  guidelines (classic-mac-tools, draft 7), not here. How it is kept for
+  a host program: the Tiger application translates (Firefox gets Ctrl
+  for every Cmd shortcut; the terminal gets copy and paste for Cmd-C and
+  Cmd-V, Ctrl-C untouched); characters typed are those of Tiger's
+  keyboard, Option included; each copy goes into Tiger's clipboard at
+  once, so it outlives its program.
 
 "Applications Linux" (Alex): a folder in Tiger with one small application
   and its icon for each program installed on Debian, to start it or to
@@ -166,6 +166,23 @@ Time Machine. The Tiger disk: PP's history. The work on btrfs
   an outside disk is needed too: a history on the same disk protects
   from mistakes, not from the death of the disk. 85 %.
 
+Who does what (ORCHESTRE 006, Coordination, 28 Dec).
+  PP: the emulator, and ALL that is installed in Tiger, "10.4.13
+  alollini": the tools for any Tiger, the widgets, the battery, the
+  clock. Reason: PP's lab alone has Tiger.
+  Fusion: the glue. It writes nothing in Tiger nor in the emulator, it
+  asks PP. Here, what runs under Debian: the cloner, the key, the
+  session, the index for Cmd-F, the snapshots, the Wi-Fi menu.
+  classic-mac-tools: the UX guidelines, one text, and the module of the
+  web by the host (commun/hote_web), the only one for Web, Mail and the
+  rest.
+  Settings: one file and one logic for each emulator; the Aqua panel
+  "Inception" is one more face on that file, comes last, and the window
+  of today stays as the rescue.
+  Expose: in Tiger and Classic, Tiger's alone.
+  The cloner's home is here; the VQ9 guides and cloner-r2.sh given by
+  Coordination are frozen.
+
 The update for Tiger, "10.4.13 alollini" (Alex): one package for every
   change, check, setting and new part in Tiger. Three layers, and an
   installer that sees where it runs:
@@ -178,7 +195,8 @@ The update for Tiger, "10.4.13 alollini" (Alex): one package for every
                                      settings panel, the clipboard
     Fusion only                      the Fusion disk, host programs as
                                      windows, Applications Linux
-  Its home is PP (Alex, 28 Dec, there).
+  Its home is PP, the three layers (Alex, 28 Dec; ORCHESTRE 006, with
+  its contract: it breaks nothing, anywhere, in anyone's hands).
 
 The battery (answer to Alex's question): give the figures to Tiger's own
   tool. PP emulates a PowerBook G4: if its power chip reports the host's
@@ -222,6 +240,14 @@ Searching (Alex): Tiger's search tools must not dig in the host. A new
 
 At the host's start (Alex): address zero for the emulators; performance
   mode when on mains.
+  Performance on mains is ours (Gaia's INFO of 23 Dec, given to us by
+  ORCHESTRE 006): TDEPowersave's profile "dynamic" kept the Mac Pro 2013
+  at 1.2 GHz, and does so in a new clone. In the session without a
+  desktop TDEPowersave does not run at all: nothing holds the processor
+  down, and nothing sets it either. To do, f2: a rule of the system
+  itself, the same in every session: on mains, full speed; on battery,
+  the kernel's own choice. Not seen yet: what a clone's processor does
+  in the session.
   (proposed) Address zero lowers a protection of the kernel for the
   whole computer: give it to SSS alone if that can be done. 70 %.
 
@@ -301,6 +327,12 @@ in docs/threads.txt; 3 and 6 are ours.
 Alex will not spend a day of trial work before he has full access to all
 his work on disks: 1 and 2 come first.
 
+Alex's trials, in this order (ORCHESTRE 006): 1. f1 on a key and a
+MacBook Air; 2. p10 on the Mac Pro: an HFS+ key without value given to
+Tiger, then his 2 TB disk read-only, when PP has answered REQUEST 1;
+3. classic-mac-tools' installer, once it works under 8.1. The rest
+waits. One trial at most at the end of a round.
+
 Here: f1 (28 Dec) has the cloner and the first session. Next, after
 Alex's trial: what it shows; then Wi-Fi, brightness, volume and sleep in
 that session.
@@ -353,12 +385,14 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 - Encryption of the key.
 - Which formats after WebP (AVIF, HEIC: heavy on a real G4, the host's
   work in PP).
-- Where the new tools for any Tiger live: PP's update or
-  classic-mac-tools. Asked by mailbox.
 
 
 10. CHANGELOG
 -------------
+2026-12-28  ORCHESTRE 006 applied: who does what (section 4); nothing
+            written in Tiger from here; UX rules by reference (draft
+            7); performance on mains is ours, f2; Alex's trials in
+            order (section 6).
 2026-12-28  f1: the cloner, neutral, with /etc/cloner.conf for what is
             personal (Alex's answer: neutral here, his values in his
             thread); the session "Fusion-2005" without a desktop, on

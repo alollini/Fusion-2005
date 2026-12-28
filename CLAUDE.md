@@ -9,8 +9,13 @@ sections touched + one changelog line).
 ## Rules
 - Order: stable, reliable, then fast, then new features.
 - Take before writing: PP, ShapeShiftShaver (SSS), classic-mac-tools and
-  Debian's own packages first. Smallest code. One piece, one home: what
-  belongs to the emulator is asked of PP by mailbox, never copied here.
+  Debian's own packages first. Smallest code. One piece, one home
+  (ORCHESTRE 006): Fusion writes nothing in Tiger nor in the emulator, it
+  asks PP by mailbox; all that is installed in Tiger is PP's "10.4.13
+  alollini". Here: what runs under Debian (the cloner, the key, the
+  session without a desktop, the index for Cmd-F, the snapshots, the
+  Wi-Fi menu). A piece written elsewhere is copied as it is, its
+  repository and commit noted. Never two versions.
 - Nothing that "should work in principle" is called done. A thing is done
   when the action that ends the work (save, print, eject, start again) has
   been seen to work, and docs/manual.txt says where and by whom.
@@ -26,8 +31,8 @@ sections touched + one changelog line).
   (CLONER_ESSAI) before a push, and nothing is erased before the user has
   typed the word asked for.
 - Before touching a window or a key: "doc/UX guidelines.txt" in
-  classic-mac-tools. Cmd-C and Cmd-V copy and paste everywhere; the host
-  is never seen.
+  classic-mac-tools (draft 7), the one text for interface rules: refer to
+  it, never copy it. The host is never seen.
 - Commits: name alollini, 12020669+alollini@users.noreply.github.com.
   Never force-push.
 
@@ -56,3 +61,6 @@ Coordination sends "ORCHESTRE" files through Alex.
 - Answers in French, .txt files rather than .md, reasons and confidence
   levels, full commands with full paths, sudo or not. No new procedure to
   remember: do the work, ask for one thing at a time.
+- A round ends with ONE trial at most for Alex, in one line: what, on
+  which computer, what he must see. A trial on a disk of work comes only
+  after the same trial on a copy or on a disk without value.

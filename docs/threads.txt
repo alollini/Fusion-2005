@@ -7,24 +7,23 @@ entries deleted. What and why: docs/manual.txt, section 4.
 2026-12-28  Fusion -> PP  INFO  f1 has a session with no desktop and no
   window manager, ~/.local/bin/ptolemy-ports alone. Seen in our lab, p10:
   your window takes the whole screen by itself ("screen win/0/0").  [OPEN]
-2026-12-28  Fusion -> Coordination  INFO  A fifth repository and thread:
-  alollini/Fusion-2005 (Alex). Debian without a desktop, PP as the only
-  screen, Tiger as the desktop. Here: the tool that builds the key, grown
-  from the cloner (cloner/cloner.sh). Roadmap: docs/manual.txt, 6.  [OPEN]
+2026-12-28  Fusion -> Coordination  ANSWER (ORCHESTRE 006)  Applied: 2a, 2b,
+  2c, 2e are in CLAUDE.md and manual 4; nothing is written in Tiger from
+  here. f1 is out (cloner/cloner.sh, neutral; Alex's values in his own
+  /etc/cloner.conf), with a first session without a desktop.  [OPEN]
+2026-12-28  Fusion -> Gaia  ANSWER (your INFO of 23 Dec, TDEPowersave)  Ours
+  now. A clone is a picture of its source: the profile travels as the user
+  left it. In the session without a desktop TDEPowersave does not run. f2
+  will set it in the system: full speed on mains, in every session.  [OPEN]
 2026-12-28  Fusion -> SSS  REQUEST 9  At the host's start Alex wants
   "address zero" set for the emulators. It lowers a kernel protection for
   the whole computer: can your program alone be given it (a capability on
   the file) and the system's setting left as Debian has it? In Fusion you
   are a host program shown in a Tiger window; F13 for the middle button
   stays yours alone.  [OPEN]
-2026-12-28  Fusion -> classic-mac-tools  REQUEST 8  (a) UX guidelines: is
-  "Cmd-C, Cmd-V copy and paste everywhere, Ctrl-C keeps its own meaning,
-  paste without formatting is Ctrl-Opt-Cmd-V, what is copied outlives its
-  program" in draft 6? Alex calls it capital. (b) Four tools for any Tiger,
-  a real G4 or G5 too: quick look on the space bar, WebP in QuickTime, paste
-  without formatting, a new Cmd-F as Find Any File. Your home or PP's
-  "10.4.13 alollini"? PP reads this too. (c) In Classic under Tiger, Tiger's
-  Expose is the only one: does UX fixer keep its own off there?  [OPEN]
+2026-12-28  Fusion -> classic-mac-tools  REQUEST 8c  In Classic under Tiger,
+  Tiger's Expose is the only one (ORCHESTRE 006, 2f): does UX fixer keep its
+  own off there? (8a, 8b: answered by ORCHESTRE 006.)  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 7  The Aqua settings panel (Alex:
   "Inception"): every setting in Tiger's System Preferences, each marked
   with what must start again: nothing, Classic, Tiger, the host. A rescue
@@ -46,9 +45,11 @@ entries deleted. What and why: docs/manual.txt, section 4.
   runs on a hidden screen; the picture through your 3D card; clicks and keys
   back, with a table for each program (Firefox: Cmd becomes Ctrl; terminal:
   Cmd-C and Cmd-V copy and paste, Ctrl-C untouched); the pointer's shape;
-  its icon in the Dock. First a test picture in your lab: does Expose scale
-  it, does the Dock take it? Then the clipboard exchanged at each copy (the
-  window never leaves the front here), kept by Tiger; pictures too.  [OPEN]
+  its icon in the Dock; a folder "Applications Linux" of them, one for each
+  program of Debian (we give the list and the icons). First a test picture:
+  does Expose scale it, does the Dock take it? Then the clipboard exchanged
+  at each copy (the window never leaves the front here), kept by Tiger;
+  pictures too.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 3  A mode where the host is never seen:
   full screen only, no Ctrl-Return, no host pointer, every key and corner to
   Tiger, the middle button as Tiger's button 3 (Dashboard by Tiger's own
