@@ -1,0 +1,92 @@
+# Verifier et publier : sur GitHub, onglet Actions > "Build and release"
+# > Run workflow. Case "publish" decochee : controles et paquet seulement
+# (telechargeable 1 jour dans le resume) ; cochee : publication, avec une
+# etiquette signee par la cle SSH du secret SIGNING_KEY.
+# Build and release: Actions tab > "Build and release" > Run workflow.
+# "publish" unchecked: checks and package only; checked: GitHub release.
+name: Build and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a GitHub release (unchecked: checks and package only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: publication
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Checks (plain ASCII and 80 columns in .txt, scripts read by bash and shellcheck)
+        run: |
+          set -uo pipefail
+          faute=0
+          while IFS= read -r -d '' f; do
+            LC_ALL=C grep -nP '[^\x00-\x7F]' "$f" && { echo "FAUTE: not ASCII: $f"; faute=1; }
+            awk -v f="$f" 'length>80{print "FAUTE: line " FNR " over 80 columns: " f; r=1} END{exit r}' "$f" || faute=1
+          done < <(find . -path ./.git -prune -o -name '*.txt' -print0)
+          while IFS= read -r -d '' f; do
+            bash -n "$f" || { echo "FAUTE: bash -n $f"; faute=1; }
+            shellcheck -S warning "$f" || { echo "FAUTE: shellcheck $f"; faute=1; }
+          done < <(find . -path ./.git -prune -o -name '*.sh' -print0)
+          exit $faute
+
+      - name: Package (the cloner folder, when there is one)
+        run: |
+          set -euo pipefail
+          v=$(sed -n 1p version.txt)
+          mkdir -p publication
+          echo "$v" > publication/etiquette.txt
+          if [ -d cloner ]; then
+            zip -qr "publication/Fusion-2005-$v.zip" cloner
+            (cd publication && sha256sum "Fusion-2005-$v.zip" | tee "Fusion-2005-$v.zip.sha256")
+          else
+            echo "No cloner folder yet: nothing to package."
+          fi
+
+      - name: Keep the package for one day (checks only, nothing published)
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fusion-2005
+          path: publication/*.zip
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: Publish (tag signed with SSH key from secret SIGNING_KEY)
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          tag=$(sed -n 1p publication/etiquette.txt)
+          case "$tag" in f[1-9]*) ;; *) echo "version.txt says $tag: nothing to publish"; exit 1 ;; esac
+          [ -f "publication/Fusion-2005-$tag.zip" ] || { echo "No package"; exit 1; }
+          [ -f "docs/release-notes/$tag.md" ] || { echo "docs/release-notes/$tag.md missing"; exit 1; }
+          if [ -z "$SIGNING_KEY" ]; then echo "Secret SIGNING_KEY missing"; exit 1; fi
+          umask 077
+          printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/cle"
+          ssh-keygen -y -f "$RUNNER_TEMP/cle" > "$RUNNER_TEMP/cle.pub"
+          git config user.name alollini
+          git config user.email 12020669+alollini@users.noreply.github.com
+          git config gpg.format ssh
+          git config user.signingkey "$RUNNER_TEMP/cle.pub"
+          git tag -s "$tag" -m "Fusion-2005 $tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          rm -f "$RUNNER_TEMP/cle" "$RUNNER_TEMP/cle.pub"
+          gh release create "$tag" --verify-tag --title "Fusion-2005 $tag" \
+            --notes-file "docs/release-notes/$tag.md" \
+            "publication/Fusion-2005-$tag.zip" "publication/Fusion-2005-$tag.zip.sha256"
