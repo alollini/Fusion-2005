@@ -71,6 +71,14 @@ The lab (Ubuntu 24.04 or Debian 13, root, loop devices):
   stand-ins and run as "nobody" on the clone's session file. Then
   Debian's /etc/X11/Xsession (package x11-common), given what that
   reader returned.
+  TRAP: give PP a "screen" that is NOT the lab screen's size
+  (dga/1280/720 on a 1440x900 Xvfb). With 0/0 its window is born at the
+  screen's size and all looks well, window manager or not: f1 to f3
+  were tried only so, and missed what Alex met (f4).
+  Who keeps a key: a small Xlib program that asks X for every key and
+  button, with thirteen sets of modifiers, on the root and on a window
+  (XGrabKey, XGrabButton): X refuses those that another program holds.
+  Then xev as the only window, and xdotool to send keys and clicks.
 
 
 3. WHAT EXISTS ALREADY (28 Dec 2026)
@@ -311,18 +319,42 @@ The session says what is missing (f2): no Ptolemy-Ports, or no Mac disk
   at the place its settings name: a message, then back to the login
   screen after 30 seconds. To leave it otherwise: Shut Down in Tiger.
 
-The session without a desktop, first form (f1, on trial; only with
-  fusion=oui). One more line, "Fusion-2005", in the login screen's menu
-  of sessions: /usr/local/bin/fusion-2005-session runs the user's
-  ~/.local/bin/ptolemy-ports and nothing else, no window manager; when it
-  ends the session closes. Its log: ~/.fusion-2005-session.log. PP's
-  settings are not touched. Seen in the lab with p10, started by
-  Debian's Xsession as a login screen does, no window manager, a
-  1440x900 screen: "screen dga/0/0" gives 1440x900+0+0, "screen win/0/0"
-  gives 1440x896+0+2; when PP stops, the session is over. A disk that is
-  no Mac disk: PP shows its own settings window, with Quit.
+The session without a desktop (f1, on trial; only with fusion=oui). One
+  more line, "Fusion-2005", in the login screen's menu of sessions:
+  /usr/local/bin/fusion-2005-session runs the user's
+  ~/.local/bin/ptolemy-ports over one window manager that has nothing of
+  its own (f4), and nothing else; when PP ends the session closes. Its
+  log: ~/.fusion-2005-session.log. PP's settings are not touched. A
+  disk that is no Mac disk: PP shows its own settings window, with Quit.
+  Why a window manager after all (f4). PP's full screen is SDL's, and
+  SDL asks the window manager for it; with none, nobody answers: the
+  window keeps the size of the Mac's screen, in the middle of black, and
+  SDL believes that it has the whole screen. Lab, p10, a 1440x900
+  screen: "screen dga/1280/720" gives 1280x720+80+90. It is what Alex
+  saw (below). With 0/0 the window is born at the screen's size
+  (1440x900+0+0; win/0/0: 1440x896+0+2) and all looks well.
+  Which one: matchbox-window-manager, Debian's package (bookworm,
+  trixie; 300 KB), made for one program on one screen: every window
+  takes the whole screen, no frame, no setting to write. Started with
+  "-use_titlebar no -kbdconfig /dev/null": with its own file of keys it
+  keeps sixteen (Alt-Tab, Alt-F4, F11...), with /dev/null none (lab:
+  every key and button asked from X on the root and on PP's window; a
+  test window got each key sent, Alt-F4 too, and each click). Openbox
+  does it as well, but brings a line of its own to the login screen's
+  menu, 1.2 MB, and rules to write. Trinity's own (twin) has the very
+  keys and corners that Alex wants gone.
+  Lab, p10 started by Debian's Xsession as a login screen does: "screen
+  dga/1280/720", "win/1280/720" and "dga/0/0" all give 1440x900+0+0
+  (the Mac's 1280x720 drawn as 1440x810, a band above and one below, as
+  under Trinity); PP's settings window takes the whole screen too; when
+  PP stops, the session is over and nothing stays. Without the package:
+  as f3, and the log says so.
+  The cloner puts the package on its source when it is missing (apt-get
+  install --no-install-recommends; said in the summary; it stops before
+  any write if apt fails). Not tried: that, on a real system.
   The cloner installs itself on its source before the picture: the line
   "Fusion-2005" is on the source's login screen too.
+  One screen only: matchbox spreads a window over all of X's screen.
 
 Alex's first trial (28 Dec; a key made by f1 on the Mac Pro 2013, started
   on a MacBook Air). Seen by him: the key starts through EFI and GRUB
@@ -343,8 +375,36 @@ Alex's first trial (28 Dec; a key made by f1 on the Mac Pro 2013, started
   f3: umask 022 for the whole script; the session's files 644 and their
   folders open each time (a file written again keeps its old rights);
   the summary says if the file found was closed: Alex's next run tells.
-  Not seen yet: the session started by a real login screen, a real Tiger
-  disk in it, keys and corners, sound, Wi-Fi.
+
+Alex's second trial (28 Dec; the same key updated by f3, the same
+  MacBook Air, 1440x900). The session starts: f3 mended it (he did not
+  say what the summary's line "Fusion" told). PP comes in a smaller
+  picture with black around it, and the pointer goes onto the black;
+  Tiger's Displays set to 1440x900: the picture is cut, no menu bar, no
+  Dock; he held the power button. No crash. Why: above (f4). Also from
+  him: GRUB still shows and many lines of systemd pass at the start
+  (the plan, 6); two G4s would suit this computer.
+  Two G4s: PP's setting "cpus" (1, 2 or 4). The MacBook Air of 2015 has
+  two cores and four threads; PP's own table on two cores: Tiger starts
+  in 12.5 s with two G4s, 12.3 with one, 17 with four. But a clone
+  brings the source's prefs, and Tiger's own choice of a size: what
+  suits the Mac Pro comes back on the Air at each update. Asked of PP
+  (REQUEST 10).
+  A way out when the picture cannot be used: a SHORT press on the
+  computer's power button should shut Debian down in order (logind; not
+  tried); held, it cuts the power. A rescue key is PP's (REQUEST 7).
+  Not seen yet: Tiger over the whole screen in the session, keys and
+  corners, sound, Wi-Fi.
+
+PP's answers (its mailbox, 28 Dec). 1: an HFS+ journaled volume on a
+  device given whole to Tiger: it mounts, writes, ejects, fsck good
+  (lab, a loop device); with "*" read-only, not a byte changed; a disk
+  not ejected the last time does not appear with "*". Not tried: a real
+  USB disk; that trial with Alex is PP's. 2 to 7: none begun; its
+  order: 3 and 2, then 4, 5, 6; 7 last. Its question, how the script in
+  Tiger knows that it is in Fusion: an option when our session starts
+  PP ("--fusion"), not a setting: the prefs travel with every clone and
+  also serve the Trinity session of the same account.
 
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
@@ -363,7 +423,7 @@ Releases are signed (Alex) with the SSH key of the four other
 ----------------------------
 README.md          the page GitHub shows
 CLAUDE.md          rules for Claude
-version.txt        first line: the version (f3)
+version.txt        first line: the version (f4)
 cloner/cloner.sh   the cloner; it carries personnaliser.sh and the
                    session's script inside itself, so that every clone
                    has them
@@ -392,8 +452,8 @@ in docs/threads.txt; 3 and 6 are ours.
    Classic and Photoshop 7 that save, save as, revert and find their
    pictures again, a whole day.                               [to do]
  3 The session without a desktop: PP full screen from the start.
-   [f3: a first form. Alex, MacBook Air, key by f1: listed by the
-   login screen, not started. Mended in f3: to try again]
+   [f4. Alex, MacBook Air: it starts (f3), but PP's picture did not
+   take the screen. f4: a window manager without keys, to try again]
  4 The Firefox window.                                        [to do]
  5 The second screen. Nothing in PP today; the PowerBook's card has two
    outputs and Tiger knows two screens. 60 %.                 [to do]
@@ -407,10 +467,19 @@ Tiger, then his 2 TB disk read-only, when PP has answered REQUEST 1;
 3. classic-mac-tools' installer, once it works under 8.1. The rest
 waits. One trial at most at the end of a round.
 
-Here: f3 (28 Dec): the cloner, and a session that Alex's second trial
-must show starting. Next: what that trial shows (keys, corners, sound,
-Wi-Fi); then performance on mains (section 4), and Wi-Fi, brightness,
-volume and sleep in that session; GRUB's menu out of sight.
+Here: f4 (28 Dec): the session starts on Alex's MacBook Air; f4 must
+show Tiger over the whole screen there. Next, in this order: what that
+trial shows (keys, corners, sound, Wi-Fi); a quiet start (below); then
+performance on mains (section 4), and Wi-Fi, brightness, volume and
+sleep in the session.
+A quiet start (Alex, 28 Dec: GRUB still shows, many lines of systemd;
+"are all these packages needed?"). No: the clone is the Mac Pro's
+picture, a workstation with a sleeping server. But lines are not time.
+First measure on the key (systemd-analyze, systemd-analyze blame), then
+mask what Fusion does not use, never remove it (the server's role
+stays); hide GRUB's menu and the lines (the kernel's "quiet", GRUB's
+own settings). On the clone only, by the cloner, when fusion=oui.
+GRUB's part of the cloner cannot be tried in the lab: Alex's key first.
 
 
 7. CAUTIONS AND TRAPS
@@ -442,6 +511,10 @@ volume and sleep in that session; GRUB's menu out of sight.
   ejection were not tried in a lab; Alex has since started a MacBook Air
   on a key made with it, and on one made by f1 (28 Dec). "M" on an
   inside disk replaces the installed system, user included.
+- SDL's full screen needs a window manager; and a lab screen of the very
+  size that PP is set to hides it (section 2).
+- A clone brings the source's settings of PP and Tiger's own choice of
+  a screen size: each update puts them back.
 - What the cloner writes must not depend on who runs it: its umask is
   022 since f3, and a file that is written again (cat > file) keeps its
   old rights: give them each time. Private files say so (600, 700).
@@ -467,6 +540,12 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-28  f4, after Alex's second trial (the session starts; PP in a
+            small picture on black, then cut): a window manager with
+            no key of its own under PP, matchbox, put there by the
+            cloner when missing. Lab: the fault and the mend, by
+            Debian's Xsession, p10; T, M, C. PP's answers 1 to 7 read;
+            ours on --fusion; REQUEST 10 (cpus, size, a way out).
 2026-12-28  f3, after Alex's first trial (key by f1, MacBook Air: it
             starts, "Fusion-2005" is listed and does not start): the
             session's files readable by the user whatever the caller's

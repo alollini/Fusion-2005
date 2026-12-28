@@ -1,5 +1,5 @@
 #!/bin/bash
-# cloner.sh (Fusion-2005 f3) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 f4) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
@@ -16,7 +16,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f3
+VERSION=f4
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
@@ -154,14 +154,14 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN'
 #!/bin/sh
-# fusion-2005-session (f3, essai) - la session sans bureau de Fusion-2005.
-# Ptolemy-Ports seul a l'ecran : ni bureau, ni gestionnaire de fenetres, donc
-# personne pour lui prendre une touche ou un coin d'ecran. Quand il s'arrete,
-# la session se ferme : retour a l'ecran de connexion.
+# fusion-2005-session (f4, essai) - la session sans bureau de Fusion-2005.
+# Ptolemy-Ports seul a l'ecran, sans bureau : personne pour lui prendre une touche
+# ou un coin d'ecran. Quand il s'arrete, la session se ferme : retour a l'ecran
+# de connexion.
 # En sortir : eteindre le Mac dans Tiger (menu Pomme, Eteindre).
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f3 $(date '+%F %T')"
+echo "fusion-2005-session f4 $(date '+%F %T')"
 P="$HOME/.local/bin/ptolemy-ports"
 D=$(sed -n 's/^disk //p' "$HOME/.config/Ptolemy-Ports/prefs" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -176,12 +176,29 @@ if [ ! -x "$P" ] ; then
 elif [ -z "$D" ] || [ ! -e "$D" ] ; then
   dit "Le disque Mac de Ptolemy-Ports manque : ${D:-aucun dans ses reglages}. A regler dans une session Trinity."
 else
+  # Un gestionnaire de fenetres, pour une seule chose : le plein ecran de Ptolemy-Ports
+  # se demande a lui. Sans lui la fenetre garde la taille de l'ecran du Mac, au milieu
+  # du noir, et la souris en sort (vu par Alex, MacBook Air, f3). matchbox, paquet de
+  # Debian : chaque fenetre prend tout l'ecran, sans cadre ; "-kbdconfig /dev/null" :
+  # il ne garde aucune touche pour lui (seize sinon).
+  G=""
+  if command -v matchbox-window-manager >/dev/null 2>&1 ; then
+    matchbox-window-manager -use_titlebar no -kbdconfig /dev/null & G=$!
+  else echo "matchbox-window-manager absent : le plein ecran peut ne pas prendre tout l'ecran" ; fi
   echo "disque : $D"
   "$P" ; echo "ptolemy-ports a rendu $?"
+  [ -n "$G" ] && kill "$G" 2>/dev/null
 fi
 echo "fin $(date '+%F %T')"
 FIN
   chmod 755 "$1/usr/local/bin/fusion-2005-session" || stop "session Fusion"
+  if [ ! -x "$1/usr/bin/matchbox-window-manager" ] ; then      # le gestionnaire de fenetres de la session
+    if [ -z "$1$ESSAI" ] ; then                                # la source est ce systeme : l'installer
+      echo "Installation du paquet matchbox-window-manager (session Fusion-2005)..."
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends matchbox-window-manager ||
+        stop "paquet non installe (reseau ?). A la main :  sudo apt install matchbox-window-manager  puis relancer"
+    else echo "(essai : paquet matchbox-window-manager absent de la source, non installe)" ; fi
+  fi
   for d in "$1/usr/share/xsessions" "$1/opt/trinity/share/apps/tdm/sessions" ; do
     [ "$d" = "$1/usr/share/xsessions" ] && mkdir -p "$d"
     [ -d "$d" ] || continue
@@ -466,6 +483,8 @@ if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle
   f=${SRC%/}/usr/share/xsessions/fusion-2005.desktop
   echo " Fusion : session \"Fusion-2005\" a l'ecran de connexion."
   ferme "$f" && echo "          Son fichier est FERME a l'utilisateur (droits $(stat -c %a "$f")) : il sera rouvert."
+  [ -x "${SRC%/}/usr/bin/matchbox-window-manager" ] ||
+    echo "          Le paquet matchbox-window-manager manque ici : il sera installe (300 Ko, par apt)."
 fi
 case "$A" in
   M) echo " Action : mise a jour du clone existant" ; MOT=o

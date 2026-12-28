@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f3) - le clonage en un seul script
+CLONER (Fusion-2005 f4) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -70,10 +70,21 @@ CE QUI NE VOYAGE JAMAIS
 
 LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Une ligne de plus dans le menu des sessions de l'ecran de connexion.
-  Elle lance Ptolemy-Ports seul, sans bureau ni gestionnaire de fenetres :
-  aucune touche et aucun coin d'ecran ne sont pris par Linux. Quand
-  Ptolemy-Ports s'arrete, retour a l'ecran de connexion.
+  Elle lance Ptolemy-Ports seul, sans bureau : aucune touche et aucun
+  coin d'ecran ne sont pris par Linux. Quand Ptolemy-Ports s'arrete,
+  retour a l'ecran de connexion.
+  Sous lui, un gestionnaire de fenetres qui n'a rien a lui (paquet
+  matchbox-window-manager de Debian, 300 Ko) : sans lui, le plein ecran
+  de Ptolemy-Ports reste a la taille de l'ecran du Mac, au milieu du
+  noir. Le cloner installe ce paquet s'il manque (il le dit au
+  recapitulatif ; il faut le reseau).
+  Ptolemy-Ports montre l'ecran du Mac a la taille choisie dans Tiger,
+  agrandie a l'ecran : pour la taille exacte de l'ecran, la choisir dans
+  Tiger (Preferences Systeme, Moniteurs).
   EN SORTIR : eteindre le Mac dans Tiger (menu Pomme, Eteindre).
+  Si l'image est inutilisable : un appui COURT sur le bouton
+  d'alimentation doit eteindre proprement (pas encore essaye) ; ne pas
+  le maintenir, cela coupe le courant.
   Il faut Ptolemy-Ports installe pour l'utilisateur, avec son disque Mac :
   s'il manque, la session le dit et rend la main en 30 secondes.
   L'ecran de connexion retient la derniere session : y rechoisir la
@@ -88,18 +99,20 @@ CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (28 decembre 2026)
   dossier garde dans Dropbox, l'historique laisse de cote.
   Le cloner lance par un compte aux droits stricts (umask 027, 077) :
   ce qu'il ecrit reste lisible par l'utilisateur (f3).
-  La session Fusion-2005 : essayee sans bureau sur un ecran simule de
-  1440x900, lancee par le Xsession de Debian comme le fait l'ecran de
-  connexion, avec Ptolemy-Ports p10 : disque Mac absent (elle le dit),
-  present (il est lance, plein ecran ; a son arret la session se ferme).
-  Sur une vraie machine (Alex, 28 decembre, cle faite par f1, MacBook
-  Air) : la cle demarre (EFI, GRUB) ; "Fusion-2005" est dans la liste
-  des sessions ; choisie, elle ne partait pas (son fichier etait ferme a
-  l'utilisateur : corrige en f3, A REVOIR sur la machine). Ptolemy-Ports
-  p10, lance depuis la session Trinity de la cle : vitesse acceptable.
+  La session Fusion-2005 : essayee sur un ecran simule de 1440x900,
+  lancee par le Xsession de Debian comme le fait l'ecran de connexion,
+  avec Ptolemy-Ports p10 : disque Mac absent (elle le dit), present (il
+  est lance ; a son arret la session se ferme). Ecran du Mac regle a
+  1280x720 : sans gestionnaire de fenetres, une image reduite au milieu
+  du noir ; avec lui (f4), tout l'ecran. Il ne garde aucune touche ni
+  aucun clic pour lui (chacun demande a X, puis envoye a une fenetre).
+  Sur une vraie machine (Alex, 28 decembre, MacBook Air) : la cle faite
+  par f1 demarre (EFI, GRUB) ; avec f3 la session Fusion-2005 part et
+  Tiger s'affiche, mais en image reduite, puis coupee une fois Tiger
+  regle a 1440x900 : corrige en f4, A REVOIR sur la machine.
   PAS essaye ici : la partition EFI (le labo ne sait pas la monter),
-  l'installation de GRUB, l'ejection ; la session lancee par un vrai
-  ecran de connexion.
+  l'installation de GRUB, l'ejection ; l'installation du paquet par le
+  cloner sur un vrai systeme ; Tiger dans la session f4.
   Mise a jour (M) d'un DISQUE INTERNE : elle remplace le systeme installe,
   utilisateur compris. Le script le dit et demande OUI.
 ==============================================================================

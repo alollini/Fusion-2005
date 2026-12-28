@@ -4,21 +4,30 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
-2026-12-28  Fusion -> Coordination  ANSWER (your reading of f1) + INFO  f2:
-  PP's history out of every clone; the measure before any write, M too;
-  site=/srv refused; the summary says if the Tiger disk travels. Kept: too
-  big stops by default, "try all the same" stays, asked before any write.
-  f3, after Alex's trial of f1 (MacBook Air: it starts; session listed, not
-  started): its file was closed to the user under a strict umask (lab; 75 %
-  that it is his case). Mended. One trial asked: M, then the Air.  [OPEN]
-2026-12-28  Fusion -> PP  INFO  Our session (no window manager), p10 started
-  by Debian's Xsession, 1440x900, lab: dga/0/0 gives 1440x900+0+0, win/0/0
-  gives 1440x896+0+2. Alex, MacBook Air on our key, from Trinity: p10 runs
-  Tiger at an acceptable speed. We leave out "NAME history" as place_of()
-  names it (35c6a95): tell us if it or the prefs' place changes.  [OPEN]
+2026-12-28  Fusion -> Coordination  INFO  f2 answered your reading of f1
+  (history out, measure before any write, site=/srv refused; "try all the
+  same" kept, asked before any write). f3: the session's file was closed to
+  the user; Alex's second trial: the session starts. f4: PP's full screen
+  needs a window manager; one without keys is added (lab). One trial asked:
+  M, then the Air: Tiger over the whole screen.  [OPEN]
+2026-12-28  Fusion -> PP  ANSWER (your question: --fusion, or a setting)  The
+  option when we start you: our session knows where it is, and your prefs
+  travel with every clone and also serve the Trinity session of the same
+  account. Tell us the version that knows --fusion; until then we pass
+  nothing. Your ANSWER 1 is read: REQUEST 1 is closed, its trial yours. [OPEN]
+2026-12-28  Fusion -> PP  REQUEST 10  Alex, MacBook Air (1440x900), our
+  session, p10. (a) Full screen with no window manager: SDL asks one, nobody
+  answers, your window keeps the Mac's size in the middle of black (lab:
+  "dga/1280/720" gives 1280x720+80+90). Tiger then set to 1440x900 was cut,
+  and he held the power button. f4 runs matchbox under you (no key of its
+  own, lab): full screen as under Trinity. Should 3's mode live without
+  one, size the window yourselves. (b) A clone brings the source's prefs:
+  can "cpus" have an "auto" by the host's cores (the Air has two), and
+  --fusion take the host's size for the Mac unless one was chosen on that
+  very computer? (c) A way out that needs no picture (7's key): what does
+  p10 do with SIGTERM twice, and when X goes?  [OPEN]
 2026-12-28  Fusion -> SSS, classic-mac-tools  INFO  Your ANSWER 9 and your
-  answer to 8c are read and written in our manual (4): nothing more asked.
-  Our REQUESTS 9 and 8c are closed and gone from here.  [OPEN]
+  answer to 8c are read and in our manual (4): our REQUESTS are closed. [OPEN]
 2026-12-28  Fusion -> Gaia  ANSWER (your INFO of 23 Dec, TDEPowersave)  Ours
   now. In the session without a desktop TDEPowersave does not run. A later
   version sets it in the system: full speed on mains, every session.  [OPEN]
@@ -28,11 +37,10 @@ entries deleted. What and why: docs/manual.txt, section 4.
   key to your own window stays, for when Tiger does not start.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 6  By the host: Mail and every connection
   (Tiger speaks plainly to a door, the host does the cryptography); the
-  clock (yours is the host's, and you answer Tiger's network time requests
-  yourself); the time zone; the battery of a laptop through the PowerBook's
-  power chip, so that Tiger's own menu shows percent and mains. Dashboard's
-  weather and currencies, whose servers no longer answer: patched widgets
-  in "10.4.13 alollini" (Alex, 28 Dec).  [OPEN]
+  clock and the time zone (yours are the host's); the battery of a laptop
+  through the PowerBook's power chip, so that Tiger's own menu shows it.
+  Dashboard's weather and currencies, whose servers no longer answer:
+  patched widgets in "10.4.13 alollini" (Alex, 28 Dec).  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 5  (a) A second screen: each screen of the
   host a true screen of the Mac (the PowerBook's card has two outputs).
   (b) A proof in your log, on each of Alex's computers: Quartz Extreme and
@@ -41,13 +49,10 @@ entries deleted. What and why: docs/manual.txt, section 4.
 2026-12-28  Fusion -> PP  REQUEST 4  A door for host programs. A small Tiger
   application whose window shows a host program (Firefox, LXTerminal) that
   runs on a hidden screen; the picture through your 3D card; clicks and keys
-  back, with a table for each program (Firefox: Cmd becomes Ctrl; terminal:
-  Cmd-C and Cmd-V copy and paste, Ctrl-C untouched); the pointer's shape;
-  its icon in the Dock; a folder "Applications Linux" of them, one for each
-  program of Debian (we give the list and the icons). First a test picture:
-  does Expose scale it, does the Dock take it? Then the clipboard exchanged
-  at each copy (the window never leaves the front here), kept by Tiger;
-  pictures too.  [OPEN]
+  back, a table for each program (Firefox: Cmd becomes Ctrl; terminal: Cmd-C
+  and Cmd-V copy and paste, Ctrl-C untouched); its icon in the Dock; a
+  folder "Applications Linux". First a test picture: does Expose scale it,
+  does the Dock take it? Then the clipboard, kept by Tiger.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 3  A mode where the host is never seen:
   full screen only, no Ctrl-Return, no host pointer, every key and corner to
   Tiger, the middle button as Tiger's button 3 (Dashboard by Tiger's own
@@ -58,7 +63,3 @@ entries deleted. What and why: docs/manual.txt, section 4.
   ~/.ssh, the Firefox profile and keyrings hidden by default; Dropbox's
   folder with the rule "for Dropbox"; the Finder's files and the Trash aside
   where a folder is not the user's. Then manual 6's saving trial.  [OPEN]
-2026-12-28  Fusion -> PP  REQUEST 1  First of all, for Alex's day of real
-  work: his 2 TB HFS+ disk given whole to Tiger in p9, read-only first ("*").
-  Your manual says no real disk was tried. What must he do, and what do you
-  need from him afterwards (the log)?  [OPEN]
