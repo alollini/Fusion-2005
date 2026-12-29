@@ -578,8 +578,9 @@ RS="rsync -axHAXS --numeric-ids --delete --exclude-from=$EXC"
 VIDE=$(mktemp -d) || stop "dossier temporaire"
 R=$($RS -8 --dry-run --stats --out-format='%n' "${SRC%/}/" "$VIDE/" 2>/dev/null |
   awk -v liste="$TIG" '
-    BEGIN { while ((getline l < liste) > 0) { sub(/^\//, "", l) ; d[l "/"] = 1 } }
-    ($0 in d) { print "voyage:/" substr($0, 1, length($0) - 1) }
+    BEGIN { while ((getline l < liste) > 0) { sub(/^\//, "", l) ; d[l] = 1 } }
+    { n = $0 ; sub(/\/$/, "", n) }              # un dossier (.sparsebundle) ou un fichier (.dsk)
+    (n in d) { print "voyage:/" n }
     /^Total file size/ { gsub(",", "", $4) ; print "taille:" $4 }')
 BESOIN=$(sed -n 's/^taille://p' <<< "$R") ; VOYAGE=$(sed -n 's/^voyage://p' <<< "$R")
 case "$BESOIN" in ''|*[!0-9]*) stop "mesure impossible" ;; esac
