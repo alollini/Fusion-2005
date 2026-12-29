@@ -4,30 +4,29 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
-2026-12-28  Fusion -> Coordination  INFO  f2 answered your reading of f1
-  (history out, measure before any write, site=/srv refused; "try all the
-  same" kept, asked before any write). f3: the session's file was closed to
-  the user; Alex's second trial: the session starts. f4: PP's full screen
-  needs a window manager; one without keys is added (lab). One trial asked:
-  M, then the Air: Tiger over the whole screen.  [OPEN]
-2026-12-28  Fusion -> PP  ANSWER (your question: --fusion, or a setting)  The
-  option when we start you: our session knows where it is, and your prefs
-  travel with every clone and also serve the Trinity session of the same
-  account. Tell us the version that knows --fusion; until then we pass
-  nothing. Your ANSWER 1 is read: REQUEST 1 is closed, its trial yours. [OPEN]
-2026-12-28  Fusion -> PP  REQUEST 10  Alex, MacBook Air (1440x900), our
-  session, p10. (a) Full screen with no window manager: SDL asks one, nobody
-  answers, your window keeps the Mac's size in the middle of black (lab:
-  "dga/1280/720" gives 1280x720+80+90). Tiger then set to 1440x900 was cut,
-  and he held the power button. f4 runs matchbox under you (no key of its
-  own, lab): full screen as under Trinity. Should 3's mode live without
-  one, size the window yourselves. (b) A clone brings the source's prefs:
-  can "cpus" have an "auto" by the host's cores (the Air has two), and
-  --fusion take the host's size for the Mac unless one was chosen on that
-  very computer? (c) A way out that needs no picture (7's key): what does
-  p10 do with SIGTERM twice, and when X goes?  [OPEN]
-2026-12-28  Fusion -> SSS, classic-mac-tools  INFO  Your ANSWER 9 and your
-  answer to 8c are read and in our manual (4): our REQUESTS are closed. [OPEN]
+2026-12-29  Fusion -> Coordination  ANSWER (ORCHESTRE 007)  f5: Tiger's Shut
+  Down turns the computer off, Restart is Tiger's alone; Firefox and Terminal
+  are icons in Tiger, in PP's shared folder: no key taken (lab; Tiger's side
+  not tried). fiche.sh is in outils/ and goes on each key as "fiche", its part
+  on the start longer. "workstation" waits for Alex's three sheets.  [OPEN]
+2026-12-29  Fusion -> PP  REQUEST 11  The exit code (007, 3 PP 3). Read in
+  your engine (d2c56c6), seen with p10 (firmware, "power-off"): the guest's
+  own power off gives 0. Keep 0 for that alone, please; another number for the
+  settings window left, a stop from outside, SIGTERM. f5 lives with p10 by
+  asking 30 s of life too. "reset-all" keeps your process: nothing to do.
+  And before you begin 4: f5 has a stopgap, three small applications written
+  at our start in the first "extfs" folder ("Applications Linux"); each writes
+  a file that our session sees. Your window replaces it: say when.  [OPEN]
+2026-12-28  Fusion -> PP  ANSWER (--fusion, or a setting)  The option when we
+  start you: your prefs travel with every clone and also serve the Trinity
+  session. Which version will know it? Until then we pass nothing.  [OPEN]
+2026-12-28  Fusion -> PP  REQUEST 10  (a) Full screen with no window manager:
+  your window keeps the Mac's size in the middle of black; we run matchbox
+  under you (Alex, 29 Dec, MacBook Air: good). Should 3's mode live without
+  one, size the window yourselves. (b) A clone brings the source's prefs: can
+  "cpus" have an "auto" by the host's cores, and --fusion take the host's size
+  for the Mac unless one was chosen on that very computer? (c) A way out that
+  needs no picture (7's key).  [OPEN]
 2026-12-28  Fusion -> Gaia  ANSWER (your INFO of 23 Dec, TDEPowersave)  Ours
   now. In the session without a desktop TDEPowersave does not run. A later
   version sets it in the system: full speed on mains, every session.  [OPEN]

@@ -1,5 +1,5 @@
 #!/bin/bash
-# cloner.sh (Fusion-2005 f4) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 f5) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
@@ -16,7 +16,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f4
+VERSION=f5
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
@@ -29,7 +29,7 @@ WEB=/var/www/html              # dossier du site web
 FUSION=non                     # oui : ajoute la session sans bureau "Fusion-2005" (essai)
 EXCLUS=() ; EXCLUS_S=() ; EXCLUS_P=()     # a ne pas copier : toujours, serveur, poste
 GARDER=()                      # dossiers a copier quand meme, dans un dossier exclu
-CONF="" ; CONF_NEUF=""
+CONF="" ; CONF_NEUF="" ; FICHE_NEUVE=""
 
 menage() {                     # demonte la cible, supprime la photo
   trap - EXIT INT TERM
@@ -132,6 +132,9 @@ installe() {                   # s'installe dans la source, AVANT la photo
   if [ -n "$CONF_NEUF" ] ; then                  # les valeurs voyagent avec chaque clone
     install -m 600 -o 0 -g 0 "$CONF_NEUF" "$b/etc/cloner.conf" || stop "installation de cloner.conf"
   fi
+  if [ -n "$FICHE_NEUVE" ] ; then                # la commande "fiche" : mesurer une machine
+    mkdir -p "$b/usr/local/bin" ; install -m 755 "$FICHE_NEUVE" "$b/usr/local/bin/fiche" || stop "installation de fiche"
+  fi
   [ "$FUSION" = oui ] && session_fusion "$b"
   cat > "$b/usr/share/applications/cloner.desktop" <<'FIN'
 [Desktop Entry]
@@ -150,54 +153,133 @@ FIN
   done
   perso > "$b/root/personnaliser.sh" ; chmod 700 "$b/root/personnaliser.sh"
 }
+plus_recent() {                # le plus recent des fichiers $2..., s'il l'est plus que $1 (l'installe)
+  local pose=$1 f neuf="" ; shift
+  for f ; do [ -f "$f" ] || continue ; { [ -n "$neuf" ] && [ ! "$f" -nt "$neuf" ] ; } || neuf=$f ; done
+  if [ -n "$neuf" ] && { [ ! -e "$pose" ] || [ "$neuf" -nt "$pose" ] ; } ; then printf '%s' "$neuf" ; fi
+}
+paquets_manquants() {          # matchbox : le plein ecran ; wmctrl : un programme deja ouvert passe devant
+  local p m="" ; for p in matchbox-window-manager wmctrl ; do [ -x "$1/usr/bin/$p" ] || m="$m $p" ; done
+  echo "${m# }"
+}
 session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports seul a l'ecran
-  local d
-  cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN'
+  local d p
+  cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f4, essai) - la session sans bureau de Fusion-2005.
-# Ptolemy-Ports seul a l'ecran, sans bureau : personne pour lui prendre une touche
-# ou un coin d'ecran. Quand il s'arrete, la session se ferme : retour a l'ecran
-# de connexion.
-# En sortir : eteindre le Mac dans Tiger (menu Pomme, Eteindre).
+# fusion-2005-session (f5, essai) - la session sans bureau de Fusion-2005.
+# Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
+#   Eteindre dans Tiger    : l'ordinateur s'eteint.
+#   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
+#   Firefox, le terminal   : des icones, dossier "Applications Linux" du dossier partage de PP.
+#   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f4 $(date '+%F %T')"
-P="$HOME/.local/bin/ptolemy-ports"
-D=$(sed -n 's/^disk //p' "$HOME/.config/Ptolemy-Ports/prefs" 2>/dev/null | tail -1)
+echo "fusion-2005-session f5 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
+D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
   echo "$1"
   if command -v xmessage >/dev/null 2>&1 ; then
     xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion (30 secondes, ou le bouton)."
   else sleep 5 ; fi
 }
+present() { for p ; do command -v "$p" && return ; done ; return 1 ; }     # le premier qui existe
+
+# --- Les icones : Tiger ecrit un fichier "demande.NUMERO" dans l'icone, la boucle plus bas
+# le voit et l'efface. Un nom neuf a chaque clic : Tiger garde un moment les noms d'avant.
+# Rien n'est installe dans Tiger, et il ne choisit que dans cette liste : aucun texte venu
+# de lui n'est execute. Recrites sur place a chaque session : un alias du Dock les garde.
+icone() {                      # nom, et ce que Tiger fait ensuite
+  a="$L/$1.app/Contents"
+  mkdir -p "$a/MacOS" || return
+  cat > "$a/Info.plist" <<FIN
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>demander</string>
+<key>CFBundleIdentifier</key><string>alollini.fusion-2005.$(echo "$1" | tr -d ' ')</string>
+<key>CFBundleName</key><string>$1</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSUIElement</key><string>1</string>
+</dict></plist>
+FIN
+  printf '%s\n' '#!/bin/sh' "# Fusion-2005 : demande \"$1\" a Linux, qui regarde ce fichier chaque seconde." \
+    ': > "${0%/*}/../demande.$$"' "$2" > "$a/MacOS/demander"
+  chmod 755 "$a/MacOS/demander" ; rm -f "$a"/demande.*    # une demande d'hier ne compte plus
+}
+demande() { set -- "$L/$1.app/Contents"/demande.* ; [ -e "$1" ] && rm -f "$@" ; }
+ouvre() {                      # comme le Dock : deja ouvert, il passe devant ; sinon il est lance
+  wmctrl -xa "$1" 2>/dev/null && return
+  echo "$(date +%T) $2" ; "$2" & DERNIER=$!
+}
+
 xsetroot -solid black 2>/dev/null
 if [ ! -x "$P" ] ; then
-  dit "Ptolemy-Ports n'est pas installe pour cet utilisateur : $P."
+  dit "Ptolemy-Ports n'est pas installe pour cet utilisateur : $P." ; exit
 elif [ -z "$D" ] || [ ! -e "$D" ] ; then
-  dit "Le disque Mac de Ptolemy-Ports manque : ${D:-aucun dans ses reglages}. A regler dans une session Trinity."
-else
-  # Un gestionnaire de fenetres, pour une seule chose : le plein ecran de Ptolemy-Ports
-  # se demande a lui. Sans lui la fenetre garde la taille de l'ecran du Mac, au milieu
-  # du noir, et la souris en sort (vu par Alex, MacBook Air, f3). matchbox, paquet de
-  # Debian : chaque fenetre prend tout l'ecran, sans cadre ; "-kbdconfig /dev/null" :
-  # il ne garde aucune touche pour lui (seize sinon).
-  G=""
-  if command -v matchbox-window-manager >/dev/null 2>&1 ; then
-    matchbox-window-manager -use_titlebar no -kbdconfig /dev/null & G=$!
-  else echo "matchbox-window-manager absent : le plein ecran peut ne pas prendre tout l'ecran" ; fi
-  echo "disque : $D"
-  "$P" ; echo "ptolemy-ports a rendu $?"
-  [ -n "$G" ] && kill "$G" 2>/dev/null
+  dit "Le disque Mac de Ptolemy-Ports manque : ${D:-aucun dans ses reglages}. A regler dans une session Trinity." ; exit
 fi
+
+# --- Un gestionnaire de fenetres : le plein ecran de PP se demande a lui (sans lui, une
+# image reduite au milieu du noir : Alex, f3). matchbox : chaque fenetre prend tout l'ecran ;
+# "-kbdconfig /dev/null" : aucune touche pour lui (seize sinon). PP en plein ecran : les
+# programmes de Linux ont une barre de titre, a gauche la liste des fenetres (revenir a
+# Tiger sans fermer), a droite la fermeture. PP en fenetre : pas de barre, il l'aurait aussi.
+case $(sed -n 's/^screen //p' "$R" | tail -1) in dga/*) B=yes ;; *) B=no ;; esac
+G=""
+if command -v matchbox-window-manager >/dev/null 2>&1 ; then
+  matchbox-window-manager -use_titlebar $B -kbdconfig /dev/null & G=$!
+else echo "matchbox-window-manager absent : le plein ecran peut ne pas prendre tout l'ecran" ; fi
+
+F=$(present firefox firefox-esr) ; T=$(present lxterminal x-terminal-emulator)
+S=$(sed -n 's/^extfs[2-8]\{0,1\} //p' "$R" | while IFS= read -r d ; do    # le premier dossier partage
+      [ -d "$d" ] && [ -w "$d" ] && { printf '%s\n' "$d" ; break ; } ; done)
+L="$S/Applications Linux"
+if [ -n "$S" ] ; then
+  [ -n "$F" ] && icone Firefox
+  [ -n "$T" ] && icone Terminal
+  icone "Changer de session" "osascript -e 'tell application \"Finder\" to shut down'"
+  echo "icones : $L"
+else L=/nulle-part ; echo "aucun dossier partage dans les reglages de Ptolemy-Ports : pas d'icones" ; fi
+
+echo "disque : $D" ; DEBUT=$(date +%s) ; CHANGER="" ; TERM_OUVERT="" ; DERNIER=""
+"$P" & PP=$!
+while kill -0 $PP 2>/dev/null ; do
+  demande Firefox && ouvre firefox "$F"
+  if demande Terminal ; then
+    DERNIER="" ; ouvre "${T##*/}" "$T"
+    # Le premier terminal tient toutes ses fenetres : c'est lui qu'il faudra attendre.
+    [ -n "$DERNIER" ] && ! kill -0 "$TERM_OUVERT" 2>/dev/null && TERM_OUVERT=$DERNIER
+  fi
+  demande "Changer de session" && CHANGER=oui
+  sleep 1
+done
+wait $PP ; C=$? ; DUREE=$(($(date +%s) - DEBUT))
+echo "$(date +%T) ptolemy-ports a rendu $C apres $DUREE s"
+
+# --- Un terminal encore ouvert (un clonage ?) : le laisser finir avant d'eteindre.
+if [ -n "$TERM_OUVERT" ] && kill -0 "$TERM_OUVERT" 2>/dev/null ; then
+  echo "$(date +%T) un terminal est ouvert : attendre qu'il soit ferme" ; wait "$TERM_OUVERT"
+fi
+# 0 : Tiger s'est eteint lui-meme. Avant 30 s Tiger n'est pas la : c'est la fenetre de
+# reglages de PP qu'on a quittee (p10 rend 0 aussi). Tout autre nombre : une erreur.
+if [ $C = 0 ] && [ $DUREE -ge 30 ] && [ -z "$CHANGER" ] ; then
+  echo "$(date +%T) eteindre l'ordinateur"
+  if systemctl --no-ask-password poweroff ; then sleep 60     # systemd ferme la session
+  else dit "Tiger est eteint, mais Linux a refuse d'eteindre l'ordinateur." ; fi
+fi
+[ -n "$G" ] && kill "$G" 2>/dev/null
 echo "fin $(date '+%F %T')"
-FIN
+FIN_SESSION
   chmod 755 "$1/usr/local/bin/fusion-2005-session" || stop "session Fusion"
-  if [ ! -x "$1/usr/bin/matchbox-window-manager" ] ; then      # le gestionnaire de fenetres de la session
-    if [ -z "$1$ESSAI" ] ; then                                # la source est ce systeme : l'installer
-      echo "Installation du paquet matchbox-window-manager (session Fusion-2005)..."
-      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends matchbox-window-manager ||
-        stop "paquet non installe (reseau ?). A la main :  sudo apt install matchbox-window-manager  puis relancer"
-    else echo "(essai : paquet matchbox-window-manager absent de la source, non installe)" ; fi
+  p=$(paquets_manquants "$1")
+  if [ -n "$p" ] ; then
+    if [ -z "$1$ESSAI" ] ; then                                # la source est ce systeme : les installer
+      echo "Installation de $p (session Fusion-2005)..."
+      # shellcheck disable=SC2086
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $p ||
+        stop "paquets non installes (reseau ?). A la main :  sudo apt install $p  puis relancer"
+    else echo "(essai : $p absent de la source, non installe)" ; fi
   fi
   for d in "$1/usr/share/xsessions" "$1/opt/trinity/share/apps/tdm/sessions" ; do
     [ "$d" = "$1/usr/share/xsessions" ] && mkdir -p "$d"
@@ -340,15 +422,13 @@ for c in parted mkfs.btrfs mkfs.vfat rsync btrfs wipefs ; do
   command -v $c >/dev/null || stop "commande absente : $c"
 done
 MOI=$(readlink -f "$0") ; CONF=${SRC%/}/etc/cloner.conf
-# Un cloner.conf pose a cote du script (le navigateur a pu le nommer "cloner(1).conf")
-# remplace celui qui est installe s'il est plus recent : le plus recent gagne.
-if [ "${MOI%/*}" != "${SRC%/}/etc" ] ; then
-  for f in "${MOI%/*}"/cloner*.conf ; do
-    [ -f "$f" ] || continue
-    { [ -n "$CONF_NEUF" ] && [ ! "$f" -nt "$CONF_NEUF" ] ; } || CONF_NEUF=$f
-  done
-  if [ -n "$CONF_NEUF" ] && [ -f "$CONF" ] && [ ! "$CONF_NEUF" -nt "$CONF" ] ; then CONF_NEUF="" ; fi
-  [ -n "$CONF_NEUF" ] && CONF=$CONF_NEUF
+# Un cloner.conf ou un fiche.sh pose a cote du script (le navigateur a pu le nommer
+# "cloner(1).conf") remplace celui qui est installe s'il est plus recent.
+CONF_NEUF=$(plus_recent "$CONF" "${MOI%/*}"/cloner*.conf)
+[ -n "$CONF_NEUF" ] && CONF=$CONF_NEUF
+FICHE_NEUVE=$(plus_recent "${SRC%/}/usr/local/bin/fiche" "${MOI%/*}"/fiche*.sh)
+if [ -n "$FICHE_NEUVE" ] ; then                  # bien la notre, et entiere
+  { grep -q '^# fiche\.sh - ' "$FICHE_NEUVE" && bash -n "$FICHE_NEUVE" 2>/dev/null ; } || FICHE_NEUVE=""
 fi
 [ -f "$CONF" ] && lire_conf "$CONF"
 
@@ -483,8 +563,15 @@ if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle
   f=${SRC%/}/usr/share/xsessions/fusion-2005.desktop
   echo " Fusion : session \"Fusion-2005\" a l'ecran de connexion."
   ferme "$f" && echo "          Son fichier est FERME a l'utilisateur (droits $(stat -c %a "$f")) : il sera rouvert."
-  [ -x "${SRC%/}/usr/bin/matchbox-window-manager" ] ||
-    echo "          Le paquet matchbox-window-manager manque ici : il sera installe (300 Ko, par apt)."
+  p=$(paquets_manquants "${SRC%/}")
+  [ -n "$p" ] && echo "          A installer ici, par apt (moins de 400 Ko) : $p"
+fi
+if [ -n "$FICHE_NEUVE" ] ; then echo " Fiche  : la commande \"fiche\" sera posee ($FICHE_NEUVE)"
+elif [ ! -x "${SRC%/}/usr/local/bin/fiche" ] ; then
+  echo " Fiche  : absente (mettre fiche.sh a cote de cloner.sh pour l'avoir sur le clone)" ; fi
+if pgrep -f '/Ptolemy-Ports/ptolemy-ports' >/dev/null ; then
+  echo " ATTENTION : Ptolemy-Ports tourne. Son disque Mac serait copie comme apres une"
+  echo "          coupure de courant. Mieux : abandonner, eteindre le Mac dans Tiger, relancer."
 fi
 case "$A" in
   M) echo " Action : mise a jour du clone existant" ; MOT=o

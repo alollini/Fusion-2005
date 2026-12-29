@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f4) - le clonage en un seul script
+CLONER (Fusion-2005 f5) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -9,11 +9,12 @@ C'est la premiere forme de l'outil de Fusion-2005. Il vient de "linux save
 old macs" (VQ9, revision 2), dont il garde la procedure.
 
 PREMIER LANCEMENT (une fois par machine source ; sudo necessaire)
-  Dans le dossier ou se trouvent cloner.sh et, si vous en avez un,
-  cloner.conf :
+  Dans le dossier ou se trouvent cloner.sh, fiche.sh et, si vous en avez
+  un, cloner.conf :
   sudo bash cloner.sh
 Apres confirmation, AVANT de copier, il s'installe lui-meme : la commande
-"cloner", l'icone du bureau, /root/personnaliser.sh, et /etc/cloner.conf.
+"cloner", l'icone du bureau, /root/personnaliser.sh, /etc/cloner.conf, et
+la commande "fiche" (mesurer une machine ; elle ne change rien).
 Tout clone sait donc cloner, avec les memes valeurs.
 
 VOS VALEURS : cloner.conf
@@ -71,17 +72,29 @@ CE QUI NE VOYAGE JAMAIS
 LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Une ligne de plus dans le menu des sessions de l'ecran de connexion.
   Elle lance Ptolemy-Ports seul, sans bureau : aucune touche et aucun
-  coin d'ecran ne sont pris par Linux. Quand Ptolemy-Ports s'arrete,
-  retour a l'ecran de connexion.
-  Sous lui, un gestionnaire de fenetres qui n'a rien a lui (paquet
-  matchbox-window-manager de Debian, 300 Ko) : sans lui, le plein ecran
-  de Ptolemy-Ports reste a la taille de l'ecran du Mac, au milieu du
-  noir. Le cloner installe ce paquet s'il manque (il le dit au
-  recapitulatif ; il faut le reseau).
+  coin d'ecran ne sont pris par Linux.
+  DANS TIGER
+    Eteindre : l'ordinateur s'eteint. Si un terminal est encore ouvert
+    (un clonage peut y tourner), il reste seul a l'ecran ; l'ordinateur
+    s'eteint quand on le ferme.
+    Redemarrer : Tiger seul redemarre.
+    Le dossier "Applications Linux", dans le premier dossier partage de
+    Ptolemy-Ports, a trois icones, bonnes aussi pour le Dock :
+      Firefox, Terminal : le programme de Linux s'ouvre par-dessus Tiger ;
+        deja ouvert, il repasse devant. Revenir a Tiger : le fermer, ou
+        choisir Ptolemy-Ports dans le menu a gauche de sa barre de titre.
+      Changer de session : Tiger s'eteint, retour a l'ecran de connexion.
+    Sans dossier partage, pas d'icones.
+  CLONER DEPUIS CETTE SESSION : ouvrir Terminal, eteindre Tiger (le
+  terminal reste), taper  sudo cloner
+  Sous Ptolemy-Ports, un gestionnaire de fenetres sans touche a lui
+  (matchbox-window-manager) et wmctrl, qui fait passer un programme
+  devant : deux paquets de Debian, moins de 400 Ko. Le cloner les
+  installe s'ils manquent (il le dit au recapitulatif ; il faut le
+  reseau).
   Ptolemy-Ports montre l'ecran du Mac a la taille choisie dans Tiger,
   agrandie a l'ecran : pour la taille exacte de l'ecran, la choisir dans
   Tiger (Preferences Systeme, Moniteurs).
-  EN SORTIR : eteindre le Mac dans Tiger (menu Pomme, Eteindre).
   Si l'image est inutilisable : un appui COURT sur le bouton
   d'alimentation doit eteindre proprement (pas encore essaye) ; ne pas
   le maintenir, cela coupe le courant.
@@ -92,7 +105,7 @@ LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Journal : ~/.fusion-2005-session.log
   Pas encore la : choix du Wi-Fi, luminosite, volume, second ecran.
 
-CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (28 decembre 2026)
+CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (29 decembre 2026)
   Essaye sur des disques simules : partitions, formatage, copie,
   exclusions, mise a jour, partition LINUX, refus et abandons, cloner.conf,
   le refus d'un clone trop gros avant toute ecriture (T, C et M), le
@@ -107,12 +120,15 @@ CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (28 decembre 2026)
   du noir ; avec lui (f4), tout l'ecran. Il ne garde aucune touche ni
   aucun clic pour lui (chacun demande a X, puis envoye a une fenetre).
   Sur une vraie machine (Alex, 28 decembre, MacBook Air) : la cle faite
-  par f1 demarre (EFI, GRUB) ; avec f3 la session Fusion-2005 part et
-  Tiger s'affiche, mais en image reduite, puis coupee une fois Tiger
-  regle a 1440x900 : corrige en f4, A REVOIR sur la machine.
-  PAS essaye ici : la partition EFI (le labo ne sait pas la monter),
-  l'installation de GRUB, l'ejection ; l'installation du paquet par le
-  cloner sur un vrai systeme ; Tiger dans la session f4.
+  par f1 demarre (EFI, GRUB) ; le 29, avec f4 : la session part, Tiger
+  prend tout l'ecran.
+  La session f5, au labo avec Ptolemy-Ports p10 : eteindre et redemarrer
+  la machine emulee (par son firmware, sans Tiger), un terminal ouvert a
+  ce moment, un plantage, Linux qui refuse de s'eteindre ; un terminal
+  et un faux Firefox ouverts, rappeles, fermes, le clavier qui suit.
+  PAS essaye : les trois icones lancees par Tiger, le vrai Firefox dans
+  la session, l'arret d'un vrai ordinateur ; ici, la partition EFI (le
+  labo ne sait pas la monter), GRUB, l'ejection.
   Mise a jour (M) d'un DISQUE INTERNE : elle remplace le systeme installe,
   utilisateur compris. Le script le dit et demande OUI.
 ==============================================================================

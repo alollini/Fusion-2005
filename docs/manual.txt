@@ -79,6 +79,12 @@ The lab (Ubuntu 24.04 or Debian 13, root, loop devices):
   button, with thirteen sets of modifiers, on the root and on a window
   (XGrabKey, XGrabButton): X refuses those that another program holds.
   Then xev as the only window, and xdotool to send keys and clicks.
+  The Mac's end without a Tiger: an empty disk leaves PP at its
+  firmware's prompt, and that prompt has the machine's own words, typed
+  by xdotool: "power-off" is what Tiger's Shut Down ends in, "reset-all"
+  its Restart. "systemctl" and "firefox" are small scripts first in
+  PATH (they note the call; open an xterm of class firefox). An icon's
+  click: its script run by bash with its full path, as Tiger runs it.
 
 
 3. WHAT EXISTS ALREADY (28 Dec 2026)
@@ -339,7 +345,9 @@ The session without a desktop (f1, on trial; only with fusion=oui). One
   "-use_titlebar no -kbdconfig /dev/null": with its own file of keys it
   keeps sixteen (Alt-Tab, Alt-F4, F11...), with /dev/null none (lab:
   every key and button asked from X on the root and on PP's window; a
-  test window got each key sent, Alt-F4 too, and each click). Openbox
+  test window got each key sent, Alt-F4 too, and each click). Once a
+  second window has come, matchbox asks for the first button, to raise
+  the window clicked, and hands the click on: all arrive (lab). Openbox
   does it as well, but brings a line of its own to the login screen's
   menu, 1.2 MB, and rules to write. Trinity's own (twin) has the very
   keys and corners that Alex wants gone.
@@ -351,7 +359,8 @@ The session without a desktop (f1, on trial; only with fusion=oui). One
   as f3, and the log says so.
   The cloner puts the package on its source when it is missing (apt-get
   install --no-install-recommends; said in the summary; it stops before
-  any write if apt fails). Not tried: that, on a real system.
+  any write if apt fails). Seen on Alex's Mac Pro with f4: the screen is
+  full on the Air, so the package came.
   The cloner installs itself on its source before the picture: the line
   "Fusion-2005" is on the source's login screen too.
   One screen only: matchbox spreads a window over all of X's screen.
@@ -406,6 +415,58 @@ PP's answers (its mailbox, 28 Dec). 1: an HFS+ journaled volume on a
   PP ("--fusion"), not a setting: the prefs travel with every clone and
   also serve the Trinity session of the same account.
 
+Alex's third trial (29 Dec, by Coordination, ORCHESTRE 007): f4 on the
+  MacBook Air, "the screen is good": Tiger over the whole screen. In the
+  session he has neither Firefox nor a terminal, and "Shut Down" brings
+  the login screen back. Both are f5's.
+
+Shut Down and Restart in the session (Alex and ORCHESTRE 007, 3.2; f5).
+  Tiger's Shut Down turns the computer off (systemctl poweroff, which
+  Debian allows to whoever sits at the screen); Tiger's Restart starts
+  Tiger alone again: PP starts itself anew in the same process, the
+  session sees nothing.
+  How it knows: PP's exit code. Read in its engine (d2c56c6) and seen in
+  the lab with p10: the guest's own power off gives 0. But p10 gives 0
+  too when its settings window is left, or when it is told to stop.
+  Until PP keeps 0 for the first alone (REQUEST 11), f5 also asks that
+  30 seconds have passed: Tiger is not there before. Any other number:
+  back to the login screen, the computer stays on.
+  A terminal still open holds the end: a clone may be running in it. It
+  stays alone on the screen; once closed, the computer goes off.
+  "Changer de session", an icon (below): Tiger shuts down and the login
+  screen comes back; there is no other way to Trinity but a new start.
+
+Firefox and the terminal in the session (ORCHESTRE 007, 3.3; f5). The way
+  chosen: icons in Tiger, no key. At its start the session writes a
+  folder "Applications Linux" in the first shared folder of PP's
+  settings (on this side, nothing in Tiger): Firefox, Terminal, Changer
+  de session. Each is a small Mac application whose program is three
+  lines of shell: it writes an empty file "demande.N" in itself. The
+  session looks for these once a second (4 hundredths of a second of
+  processor in 15 s), deletes them, and opens the program: its own list,
+  nothing that Tiger wrote is run. Already open: it comes to the front,
+  as with the Dock (wmctrl, Debian's package, 64 KB).
+  Coming back to Tiger: close the program, or choose Ptolemy-Ports in
+  the menu at the left of its title bar (matchbox's; only when PP is in
+  full screen, else PP would have a bar too).
+  Why not the others: a key (Ctrl-Alt-F3, a key for a menu) would be
+  taken from the Mac or learnt by Alex; a corner or a bar would show the
+  host; a page for Safari could be called by any web site.
+  Why a new name at each click: Tiger's NFS client remembers a name for
+  up to a minute, and the file of the last click is gone.
+  Seen in the lab: the three icons' scripts, a terminal and a stand-in
+  for Firefox over PP p10 in full screen, the keyboard going to each and
+  back to PP, six ends of the session (Shut Down, the same with a
+  terminal open, "Changer de session", PP killed, PP left before 30 s,
+  Debian refusing the poweroff). NOT seen:
+  Tiger opening these applications (the kind that Python's own
+  BundleBuilder made for it; PP has seen a script start from a shared
+  folder: 85 %), the real Firefox, "poweroff" on a real computer.
+  It is a stopgap: PP's window for Linux programs (REQUEST 4) replaces it.
+  Cloning from the session: open Terminal, shut Tiger down (the terminal
+  stays), "sudo cloner". The cloner says so when PP is running: its disk
+  would be copied as after a power cut.
+
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
   Tiger disk, Firefox with its passwords, the Wi-Fi connections, the
@@ -423,12 +484,18 @@ Releases are signed (Alex) with the SSH key of the four other
 ----------------------------
 README.md          the page GitHub shows
 CLAUDE.md          rules for Claude
-version.txt        first line: the version (f4)
+version.txt        first line: the version (f5)
 cloner/cloner.sh   the cloner; it carries personnaliser.sh and the
                    session's script inside itself, so that every clone
                    has them
 cloner/LISEZMOI.txt        its notice, in French, for its users
 cloner/cloner.conf.exemple the neutral model of /etc/cloner.conf
+outils/fiche.sh    a computer's sheet: what it is, its start, its speed.
+                   Changes nothing. By Coordination (29 Dec, SHA-256
+                   fda84aea...), kept here since; ours: the part on the
+                   start is longer, Python's "fork" is asked for by name.
+                   Beside cloner.sh, it goes on each key as "fiche"; the
+                   package has it there
 docs/release-notes/fN.md   notes of each version
 docs/manual.txt    this file
 docs/threads.txt   the mailbox
@@ -452,8 +519,9 @@ in docs/threads.txt; 3 and 6 are ours.
    Classic and Photoshop 7 that save, save as, revert and find their
    pictures again, a whole day.                               [to do]
  3 The session without a desktop: PP full screen from the start.
-   [f4. Alex, MacBook Air: it starts (f3), but PP's picture did not
-   take the screen. f4: a window manager without keys, to try again]
+   [f4 seen by Alex, MacBook Air, 29 Dec: Tiger over the whole screen.
+   f5: Shut Down turns the computer off; Firefox and a terminal by
+   icons in Tiger: right in the lab, to try]
  4 The Firefox window.                                        [to do]
  5 The second screen. Nothing in PP today; the PowerBook's card has two
    outputs and Tiger knows two screens. 60 %.                 [to do]
@@ -467,19 +535,36 @@ Tiger, then his 2 TB disk read-only, when PP has answered REQUEST 1;
 3. classic-mac-tools' installer, once it works under 8.1. The rest
 waits. One trial at most at the end of a round.
 
-Here: f4 (28 Dec): the session starts on Alex's MacBook Air; f4 must
-show Tiger over the whole screen there. Next, in this order: what that
-trial shows (keys, corners, sound, Wi-Fi); a quiet start (below); then
-performance on mains (section 4), and Wi-Fi, brightness, volume and
-sleep in the session.
-A quiet start (Alex, 28 Dec: GRUB still shows, many lines of systemd;
-"are all these packages needed?"). No: the clone is the Mac Pro's
-picture, a workstation with a sleeping server. But lines are not time.
-First measure on the key (systemd-analyze, systemd-analyze blame), then
-mask what Fusion does not use, never remove it (the server's role
-stays); hide GRUB's menu and the lines (the kernel's "quiet", GRUB's
-own settings). On the clone only, by the cloner, when fusion=oui.
-GRUB's part of the cloner cannot be tried in the lab: Alex's key first.
+Here: f5 (29 Dec): Shut Down, Firefox and the terminal in the session.
+Next, in this order: what Alex's trial of f5 shows; "workstation"
+(below) once his three sheets are here; then performance on mains
+(section 4), and Wi-Fi, brightness, volume and sleep in the session.
+
+Two ways to clone (ORCHESTRE 007, 3.4; Alex, 28 Dec: "are all these
+packages needed?"). "exact": today's. "workstation": fewer packages, less
+systemd, no GRUB menu or a direct EFI start. The goal is one number: the
+time from the choice at the Mac's EFI to Tiger's Finder.
+Measure first: Alex's three sheets ("fiche" on each MacBook Air). f5's
+sheet gives what is needed: the longest services, the chain that the
+login screen waits for, what is enabled, GRUB's wait, the size of the
+initrd, and the second at which the last session started. Nothing is
+written in the cloner before them.
+The source is not touched by it: all is done on the clone, after the
+copy (what the cloner puts on its source stays what it is today: itself,
+"fiche", the session and its two packages).
+(proposed) What the sheets must decide; each is kept only if it gains:
+- GRUB: no wait, hidden (Esc still calls it), "quiet": small and safe.
+- A direct EFI start: a key is started by EFI/BOOT/BOOTX64.EFI, without
+  options, so the kernel, its initrd and its options in one file (UKI),
+  made again at each kernel update. GRUB stays for old PCs (BIOS). 60 %
+  on these Macs: after GRUB's part, and only for what it still costs.
+- Services: masked, not removed, for what "workstation" never uses.
+- Packages: removed on the clone only for the disk or the updates: a
+  package that starts nothing costs no time at the start.
+- initrd: MODULES=dep is smaller but starts on one kind of computer
+  only: for an inside disk, never for a key.
+The start's part of the cloner cannot be tried in the lab: one key
+without value first, and "exact" stays the default.
 
 
 7. CAUTIONS AND TRAPS
@@ -540,6 +625,13 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-29  f5 (ORCHESTRE 007): f4 confirmed by Alex. Tiger's Shut Down
+            turns the computer off, its Restart restarts Tiger alone;
+            Firefox, Terminal and "Changer de session": icons in Tiger;
+            a terminal still open holds the end; the cloner warns when
+            PP runs. outils/fiche.sh, on each key as "fiche". The plan
+            of "workstation", waiting for three sheets. Lab: T, M, C,
+            the session's ends with p10. Not tried: Tiger's side.
 2026-12-28  f4, after Alex's second trial (the session starts; PP in a
             small picture on black, then cut): a window manager with
             no key of its own under PP, matchbox, put there by the
