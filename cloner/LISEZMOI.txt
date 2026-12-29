@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f6) - le clonage en un seul script
+CLONER (Fusion-2005 f7) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -63,11 +63,11 @@ SUR UN CLONE INSTALLE
 
 LE MODE (pour une cle, clone poste)
   e  exact : la copie conforme. C'est la reponse par defaut.
-  w  workstation : la cle demarre plus vite. L'ecran de connexion
-     n'attend plus le reseau, les services de serveur sont masques, GRUB
+  w  workstation : la cle demarre plus vite et sans lignes a l'ecran.
+     Le demarrage n'attend plus le reseau, les services de serveur sont masques, GRUB
      est cache (Echap, dans la premiere seconde, montre le menu).
      Le systeme source n'est pas modifie. Rien n'est retire de la cle :
-     une mise a jour en "e" remet tout. Pas encore vu demarrer (f6).
+     une mise a jour en "e" remet tout. Pas encore vu demarrer (f7).
 
 CE QUI NE VOYAGE JAMAIS
   Dropbox (dossier, identite, programme), sauf les dossiers "garder=" de

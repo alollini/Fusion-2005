@@ -1,5 +1,5 @@
 #!/bin/bash
-# cloner.sh (Fusion-2005 f6) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 f7) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
@@ -16,7 +16,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f6
+VERSION=f7
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
@@ -161,7 +161,7 @@ plus_recent() {                # le plus recent des fichiers $2..., s'il l'est p
 allege() {                     # mode "workstation" : sur la CLE ($1) seulement, apres la copie
   local d=$1 s u=$1/etc/systemd/system
   # Rien n'est retire : un service masque revient a la prochaine mise a jour "exacte".
-  #   NetworkManager-wait-online  7 a 8,6 s : l'ecran de connexion l'attendait (cups-browsed)
+  #   NetworkManager-wait-online  7 a 8,6 s avant la fin du demarrage (pour cups-browsed)
   #   ModemManager                cles 4G ; phpsessionclean, lynis : entretien d'un serveur
   #   smartmontools               pose plus bas pour "fiche" ; son service ne sert pas
   set -- NetworkManager-wait-online.service ModemManager.service phpsessionclean.timer \
@@ -186,8 +186,13 @@ allege() {                     # mode "workstation" : sur la CLE ($1) seulement,
 # Pose par le cloner (mode workstation). Echap au demarrage : le menu.
 GRUB_TIMEOUT=1
 GRUB_TIMEOUT_STYLE=hidden
-case " $GRUB_CMDLINE_LINUX_DEFAULT " in *" quiet "*) ;;
-  *) GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT quiet" ;; esac
+# "quiet" sans "systemd.show_status=1", qui fait defiler les lignes malgre lui :
+# seuls les echecs se montrent encore.
+L=quiet
+for m in $GRUB_CMDLINE_LINUX_DEFAULT ; do
+  case "$m" in quiet|systemd.show_status=*) ;; *) L="$L $m" ;; esac
+done
+GRUB_CMDLINE_LINUX_DEFAULT=$L
 FIN
   echo workstation > "$d/etc/fusion-2005-mode"
   [ -n "$ESSAI" ] || [ -x "$d/usr/sbin/smartctl" ] && return

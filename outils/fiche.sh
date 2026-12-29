@@ -14,7 +14,7 @@ F="$HOME/fiche-$NOM-$(date +%m%d%H%M).txt"
 ROOT=0 ; if sudo -v 2>/dev/null ; then ROOT=1 ; else echo "(sans mot de passe : pas de mesure du disque)" ; fi
 lis() { cat "$1" 2>/dev/null | head -1 ; }
 {
-echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f6"
+echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f7"
 echo
 echo "== MACHINE"
 echo "modele      : $(lis /sys/class/dmi/id/product_name)   carte : $(lis /sys/class/dmi/id/board_name)"
@@ -55,7 +55,9 @@ echo "== DEMARRAGE DE CETTE CLE SUR CETTE MACHINE"
 systemd-analyze 2>/dev/null | head -2
 echo "-- les plus longs (en meme temps que d'autres : ils ne s'ajoutent pas)"
 systemd-analyze blame --no-pager 2>/dev/null | head -20
-echo "-- la chaine qui fait attendre l'ecran de connexion"
+echo "-- l'ecran de connexion : quand il part, et ce qu'il attendait"
+systemd-analyze critical-chain --no-pager display-manager.service 2>/dev/null | sed '1,/^$/d' | head -15
+echo "-- la fin du demarrage (ce que l'ecran de connexion n'attend pas forcement)"
 systemd-analyze critical-chain --no-pager 2>/dev/null | sed '1,/^$/d' | head -25
 echo "-- mis en route au demarrage : $(systemctl list-unit-files --state=enabled --no-legend 2>/dev/null | wc -l)"
 systemctl list-unit-files --state=enabled --no-legend 2>/dev/null | awk '{print $1}' | tr '\n' ' ' | fold -s -w 100 ; echo
