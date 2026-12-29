@@ -36,6 +36,10 @@ sections touched + one changelog line).
 - Commits: name alollini, 12020669+alollini@users.noreply.github.com.
   Never force-push.
 
+## GitHub
+docs/github.txt: traps, builds, issues, the repositories of others. Read it
+at the start of each round that touches GitHub.
+
 ## Thrift (Alex)
 - GitHub: a push builds nothing. One workflow, started by Alex only
   (Actions > "Build and release" > Run workflow). Claude never starts it.

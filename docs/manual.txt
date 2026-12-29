@@ -499,6 +499,7 @@ outils/fiche.sh    a computer's sheet: what it is, its start, its speed.
 docs/release-notes/fN.md   notes of each version
 docs/manual.txt    this file
 docs/threads.txt   the mailbox
+docs/github.txt    the rules for GitHub (Coordination, 29 Dec)
 .github/workflows/publier.yml
                    "Build and release", started by Alex only. Unchecked:
                    checks and a package kept one day. Checked: a release
@@ -625,6 +626,7 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-29  docs/github.txt: Coordination's rules for GitHub.
 2026-12-29  f5 (ORCHESTRE 007): f4 confirmed by Alex. Tiger's Shut Down
             turns the computer off, its Restart restarts Tiger alone;
             Firefox, Terminal and "Changer de session": icons in Tiger;
