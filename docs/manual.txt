@@ -436,6 +436,34 @@ Shut Down and Restart in the session (Alex and ORCHESTRE 007, 3.2; f5).
   "Changer de session", an icon (below): Tiger shuts down and the login
   screen comes back; there is no other way to Trinity but a new start.
 
+/EMULATION (Alex, ORCHESTRE 008, 29 Dec). THE rule, written here only.
+  On Linux, all that an emulator needs is in /EMULATION, one folder each:
+  Basilisk, ShapeShiftShaver, Ptolemy-Ports. In each: the program, the
+  ROM if there is one, "prefs", Alex's work disk, the reference disk and
+  its sheet. PP's history stays beside the work disk; never cloned.
+  A "prefs" beside the program is used, alone, its paths read from that
+  folder; without one, as today. PP and SSS write that rule in their
+  programs; until then nothing reads /EMULATION.
+  outils/emulation.sh makes it: shows the list, waits for "o", copies
+  (reflink), compares, writes "prefs" with names instead of paths. It
+  moves and deletes nothing, and leaves a folder that is not empty. Not
+  copied: host disks, shared folders, history, the saved PRAM. A disk
+  named by two emulators is copied in both: two disks from then on. Not
+  to be run by Alex before the rule is in the programs: what he changes
+  in the old disks is not in the copy.
+  Seen in the lab on a false home; not on a real one.
+
+The mode "anonyme" (Coordination and Alex, 29 Dec): for a computer that is
+  given away. NOT WRITTEN YET. A list of what is copied, never of what is
+  erased; the target made new; the source untouched. From /EMULATION: the
+  programs, the ROMs, the references; the work disk is a new copy of the
+  reference. Reference-Tiger, never Tiger-installed. /etc: only the files
+  equal to their package's, and a short list. The MacBook Air keeps a
+  small macOS: choice C. Proof first written: verif-anonyme.py; it finds
+  each trace hidden for it in the lab, and nothing in a clean clone. A
+  computer's own NVRAM is not ours: reset it BEFORE cloning (after, the
+  start's choice is lost).
+
 Firefox and the terminal in the session (ORCHESTRE 007, 3.3; f5). The way
   chosen: icons in Tiger, no key. At its start the session writes a
   folder "Applications Linux" in the first shared folder of PP's
@@ -484,7 +512,7 @@ Releases are signed (Alex) with the SSH key of the four other
 ----------------------------
 README.md          the page GitHub shows
 CLAUDE.md          rules for Claude
-version.txt        first line: the version (f7)
+version.txt        first line: the version (f8)
 cloner/cloner.sh   the cloner; it carries personnaliser.sh and the
                    session's script inside itself, so that every clone
                    has them
@@ -496,6 +524,13 @@ outils/fiche.sh    a computer's sheet: what it is, its start, its speed.
                    start is longer, Python's "fork" is asked for by name.
                    Beside cloner.sh, it goes on each key as "fiche"; the
                    package has it there
+outils/emulation.sh        makes /EMULATION (section 4), by copy
+outils/verif-image.py      words in a disk image, freed space included.
+                   By Coordination (29 Dec, SHA-256 a1e99df4...), kept
+                   here since; ours: a word cut by two bands is found
+outils/verif-anonyme.py    the same for a whole clone, and what is in
+                   /home without being on the list
+outils/anonyme.liste       what an anonymous clone takes from the home
 docs/release-notes/fN.md   notes of each version
 docs/manual.txt    this file
 docs/threads.txt   the mailbox
@@ -650,6 +685,10 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-29  f8 (ORCHESTRE 008): /EMULATION, its rule and its script;
+            verif-image, verif-anonyme and its list; the cloner leaves
+            out the history of PP's disk2 to disk8 and of /EMULATION.
+            Next: the mode "anonyme"; then p11 (--fusion, 97).
 2026-12-29  f7: "workstation" also stops systemd's lines; the sheet gives
             the login screen's own time; what was said of it, corrected.
 2026-12-29  f6: the mode "workstation", on a key only, after three

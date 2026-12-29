@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f7) - le clonage en un seul script
+CLONER (Fusion-2005 f8) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac

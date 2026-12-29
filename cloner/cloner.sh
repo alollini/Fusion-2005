@@ -1,5 +1,5 @@
 #!/bin/bash
-# cloner.sh (Fusion-2005 f7) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 f8) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
@@ -16,7 +16,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f7
+VERSION=f8
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
@@ -91,10 +91,14 @@ motif() {                      # motif CHEMIN -> le meme, que rsync lira comme u
 }
 disques_pp() {                 # les disques Mac des reglages de Ptolemy-Ports, un par ligne
   local f d
-  for f in "${SRC%/}"/home/*/.config/Ptolemy-Ports/prefs ; do
+  for f in "${SRC%/}"/home/*/.config/Ptolemy-Ports/prefs "${SRC%/}/EMULATION/Ptolemy-Ports/prefs" ; do
     [ -f "$f" ] || continue
-    d=$(sed -n 's/^disk //p' "$f" | tail -1) ; d=${d%$'\r'}
-    case "$d" in /?*) printf '%s\n' "$d" ;; esac
+    # la derniere ligne "disk" compte ; disk2 a disk8 ; "*" devant : lecture seule
+    { sed -n 's/^disk //p' "$f" | tail -1 ; sed -n 's/^disk[2-8] //p' "$f" ; } | tr -d '\r' |
+      while IFS= read -r d ; do d=${d#\*}
+        case "$d" in ""|/dev/*) ;; /?*) printf '%s\n' "$d" ;;
+          *) case "$f" in */EMULATION/*) printf '%s\n' "/EMULATION/Ptolemy-Ports/$d" ;; esac ;; esac   # depuis ce dossier
+      done
   done
 }
 historique_de() {              # /x/Tiger.sparsebundle -> /x/Tiger history (ports/history.c de PP)

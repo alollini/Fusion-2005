@@ -1,0 +1,21 @@
+# anonyme.liste - ce qu'un clone "anonyme" reprend du dossier personnel, et RIEN d'autre.
+# Un chemin par ligne, depuis le dossier personnel ; "*" vaut pour un nom, pas pour un dossier.
+# verif-anonyme.py dit tout fichier du clone qui n'est ni ici, ni dans /etc/skel.
+# Provisoire : les noms sont a confirmer sur le systeme d'Alex (ce qui manque est sans effet).
+# Chaque fichier repris est relu : un reglage d'apparence peut contenir un nom ou un chemin.
+#
+# Baghira et les couleurs
+.qt/baghirarc
+.qt/qtrc
+.trinity/share/config/kdeglobals
+.trinity/share/config/twinrc
+.trinity/share/config/twinbaghirarc
+.trinity/share/config/kcmfonts
+# Fond et bureau
+.trinity/share/config/kdesktoprc
+# Tableau de bord
+.trinity/share/config/kickerrc
+.trinity/share/config/clock_panelapplet_rc
+.trinity/share/config/taskbarrc
+# LXTerminal
+.config/lxterminal/lxterminal.conf
