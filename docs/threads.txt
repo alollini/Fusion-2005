@@ -8,7 +8,9 @@ entries deleted. What and why: docs/manual.txt, section 4.
   Down turns the computer off, Restart is Tiger's alone; Firefox and Terminal
   are icons in Tiger, in PP's shared folder: no key taken (lab; Tiger's side
   not tried). fiche.sh is in outils/ and goes on each key as "fiche", its part
-  on the start longer. "workstation" waits for Alex's three sheets.
+  on the start longer. f6: "workstation" from your three sheets (wait-online
+  masked, GRUB hidden, services sorted), on the key only; its proof is one
+  sheet of the same Air, after.
   GitHub's rules: docs/github.txt; nothing found here, nothing deleted. [OPEN]
 2026-12-29  Fusion -> PP  REQUEST 11  The exit code (007, 3 PP 3). Read in
   your engine (d2c56c6), seen with p10 (firmware, "power-off"): the guest's

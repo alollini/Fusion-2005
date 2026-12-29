@@ -1,5 +1,5 @@
 #!/bin/bash
-# cloner.sh (Fusion-2005 f5) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 f6) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
@@ -16,7 +16,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f5
+VERSION=f6
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
@@ -157,6 +157,45 @@ plus_recent() {                # le plus recent des fichiers $2..., s'il l'est p
   local pose=$1 f neuf="" ; shift
   for f ; do [ -f "$f" ] || continue ; { [ -n "$neuf" ] && [ ! "$f" -nt "$neuf" ] ; } || neuf=$f ; done
   if [ -n "$neuf" ] && { [ ! -e "$pose" ] || [ "$neuf" -nt "$pose" ] ; } ; then printf '%s' "$neuf" ; fi
+}
+allege() {                     # mode "workstation" : sur la CLE ($1) seulement, apres la copie
+  local d=$1 s u=$1/etc/systemd/system
+  # Rien n'est retire : un service masque revient a la prochaine mise a jour "exacte".
+  #   NetworkManager-wait-online  7 a 8,6 s : l'ecran de connexion l'attendait (cups-browsed)
+  #   ModemManager                cles 4G ; phpsessionclean, lynis : entretien d'un serveur
+  #   smartmontools               pose plus bas pour "fiche" ; son service ne sert pas
+  set -- NetworkManager-wait-online.service ModemManager.service phpsessionclean.timer \
+    lynis.timer smartmontools.service smartd.service
+  # fail2ban garde la porte de ssh : il ne part que si ssh est ferme.
+  if compgen -G "$u/*.wants/ssh.*" >/dev/null || compgen -G "$u/*.wants/ssh@*" >/dev/null
+  then echo "fail2ban garde : ssh est ouvert" ; else set -- "$@" fail2ban.service ; fi
+  mkdir -p "$u"
+  for s ; do
+    [ -f "$u/$s" ] && [ ! -L "$u/$s" ] && { echo "$s : ecrit a la main, laisse" ; continue ; }
+    ln -sfn /dev/null "$u/$s" || stop "service $s"
+  done
+  # Le ventilateur : le service reste, pour la cle demarree sur un Mac Pro 2013, et la seulement.
+  if [ -e "$u/macpro-fan.service" ] ; then
+    mkdir -p "$u/macpro-fan.service.d"
+    printf '[Service]\nExecCondition=/bin/grep -qx MacPro6,1 /sys/class/dmi/id/product_name\n' \
+      > "$u/macpro-fan.service.d/fusion.conf"
+  fi
+  # GRUB : pas de menu. Une seconde reste, pour Echap : a zero, plus de secours en EFI.
+  mkdir -p "$d/etc/default/grub.d"
+  cat > "$d/etc/default/grub.d/zz-fusion.cfg" <<'FIN'
+# Pose par le cloner (mode workstation). Echap au demarrage : le menu.
+GRUB_TIMEOUT=1
+GRUB_TIMEOUT_STYLE=hidden
+case " $GRUB_CMDLINE_LINUX_DEFAULT " in *" quiet "*) ;;
+  *) GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT quiet" ;; esac
+FIN
+  echo workstation > "$d/etc/fusion-2005-mode"
+  [ -n "$ESSAI" ] || [ -x "$d/usr/sbin/smartctl" ] && return
+  # smartctl, pour l'usure des disques. Sans reseau : tant pis, la fiche le dira.
+  printf '#!/bin/sh\nexit 101\n' > "$d/usr/sbin/policy-rc.d" ; chmod 755 "$d/usr/sbin/policy-rc.d"
+  DEBIAN_FRONTEND=noninteractive chroot "$d" apt-get install -y --no-install-recommends smartmontools ||
+    echo "(note : smartctl non pose, reseau ? Le clone est bon sans lui)"
+  rm -f "$d/usr/sbin/policy-rc.d"
 }
 paquets_manquants() {          # matchbox : le plein ecran ; wmctrl : un programme deja ouvert passe devant
   local p m="" ; for p in matchbox-window-manager wmctrl ; do [ -x "$1/usr/bin/$p" ] || m="$m $p" ; done
@@ -484,6 +523,14 @@ if [ -d "${SRC%/}$WEB" ] ; then
 fi
 [ "$SITE" = o ] && GENRE="SERVEUR (avec le site)" || GENRE="POSTE (sans le site)"
 
+MODE=e
+if [ -n "$USB$ESSAI" ] && [ "$SITE" != o ] ; then
+  echo " e  exact : la copie conforme de ce systeme"
+  echo " w  workstation : demarre plus vite (services de serveur masques, pas de menu GRUB)"
+  read -r -p "Mode e/w [e] : " MODE ; MODE=${MODE:-e}
+  case "$MODE" in e|w) ;; *) stop "reponse non comprise : $MODE" ;; esac
+fi
+
 # --- 3. Ce qui ne voyage pas (Dropbox ne voyage JAMAIS, sauf "garder=") ------
 mapfile -t TOUS <<'FIN'
 /mnt/*
@@ -556,6 +603,7 @@ fi
 titre "Recapitulatif"
 echo " Cible  : $D  $(lsblk -dno SIZE,MODEL "$D" | tr -s ' ')"
 echo " Clone  : $GENRE"
+[ "$MODE" = w ] && echo " Mode   : workstation (services masques et GRUB cache, sur la cle seulement)"
 echo " Taille : $(go "$BESOIN") a copier, $(go "$PLACE") sur la cible"
 printf '%s\n' "${TIGRE[@]}"
 for d in "${GARDER[@]}" ; do [ -d "${SRC%/}$d" ] && echo " Garde  : $d" ; done
@@ -667,6 +715,7 @@ mkdir -p "$DEST/boot/efi"
 mount "$EFI" "$DEST/boot/efi" || [ -n "$ESSAI" ] || stop "montage de l'EFI"
 if [ -z "$ESSAI" ] ; then
   for i in /dev /dev/pts /proc /sys /run ; do mount -B $i "$DEST$i" ; done
+  [ "$MODE" = w ] && allege "$DEST"
   chroot "$DEST" update-initramfs -u -k all || stop "initramfs"
   # Sur une cle, on n'inscrit rien dans la memoire de CETTE machine (--no-nvram)
   chroot "$DEST" grub-install --target=x86_64-efi --efi-directory=/boot/efi \
@@ -679,6 +728,7 @@ if [ -z "$ESSAI" ] ; then
   mkdir -p "$DEST/boot/efi/EFI/BOOT"
   cp "$DEST/boot/efi/EFI/debian/grubx64.efi" "$DEST/boot/efi/EFI/BOOT/BOOTX64.EFI"
   cp "$DEST/boot/efi/EFI/debian/grub.cfg" "$DEST/boot/efi/EFI/BOOT/grub.cfg"
+elif [ "$MODE" = w ] ; then allege "$DEST"
 fi
 
 [ -x "$DEST/usr/local/sbin/cloner" ] && [ -x "$DEST/root/personnaliser.sh" ] ||

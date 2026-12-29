@@ -6,7 +6,7 @@
 # Ne change RIEN sur la machine : il lit, mesure, et ecrit un seul fichier,
 # ~/fiche-NOM-date.txt. Le disque interne n'est que LU (dd ... of=/dev/null).
 # Duree : environ 1 minute 30. Le mot de passe sert aux mesures du disque.
-export LC_ALL=C
+export LC_ALL=C PATH="$PATH:/usr/sbin:/sbin"   # smartctl est la, hors du chemin d'un utilisateur
 echo ; echo "FICHE D'UNE MACHINE - rien n'est modifie, le disque interne est seulement lu."
 read -r -p "Un nom court pour cette machine (ex. air-2015, mini-2012) : " NOM
 NOM=$(printf '%s' "$NOM" | tr -c 'A-Za-z0-9-' '-' | cut -c1-20) ; NOM=${NOM:-machine}
@@ -14,7 +14,7 @@ F="$HOME/fiche-$NOM-$(date +%m%d%H%M).txt"
 ROOT=0 ; if sudo -v 2>/dev/null ; then ROOT=1 ; else echo "(sans mot de passe : pas de mesure du disque)" ; fi
 lis() { cat "$1" 2>/dev/null | head -1 ; }
 {
-echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f5"
+echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f6"
 echo
 echo "== MACHINE"
 echo "modele      : $(lis /sys/class/dmi/id/product_name)   carte : $(lis /sys/class/dmi/id/board_name)"
@@ -60,6 +60,7 @@ systemd-analyze critical-chain --no-pager 2>/dev/null | sed '1,/^$/d' | head -25
 echo "-- mis en route au demarrage : $(systemctl list-unit-files --state=enabled --no-legend 2>/dev/null | wc -l)"
 systemctl list-unit-files --state=enabled --no-legend 2>/dev/null | awk '{print $1}' | tr '\n' ' ' | fold -s -w 100 ; echo
 echo "-- en echec : $(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')"
+echo "mode        : $(cat /etc/fusion-2005-mode 2>/dev/null || echo exact)"
 echo "GRUB        : $(grep -h -E '^GRUB_(TIMEOUT|TIMEOUT_STYLE|CMDLINE_LINUX_DEFAULT)=' /etc/default/grub /etc/default/grub.d/*.cfg 2>/dev/null | tr '\n' ' ')"
 echo "noyau       : $(cut -c1-150 /proc/cmdline)"
 echo "initrd      : $(du -Lh "/boot/initrd.img-$(uname -r)" 2>/dev/null | cut -f1)   $(grep -h '^MODULES=' /etc/initramfs-tools/initramfs.conf 2>/dev/null)"

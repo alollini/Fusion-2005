@@ -484,7 +484,7 @@ Releases are signed (Alex) with the SSH key of the four other
 ----------------------------
 README.md          the page GitHub shows
 CLAUDE.md          rules for Claude
-version.txt        first line: the version (f5)
+version.txt        first line: the version (f6)
 cloner/cloner.sh   the cloner; it carries personnaliser.sh and the
                    session's script inside itself, so that every clone
                    has them
@@ -548,13 +548,29 @@ time from the choice at the Mac's EFI to Tiger's Finder.
 Measure first: Alex's three sheets ("fiche" on each MacBook Air). f5's
 sheet gives what is needed: the longest services, the chain that the
 login screen waits for, what is enabled, GRUB's wait, the size of the
-initrd, and the second at which the last session started. Nothing is
-written in the cloner before them.
+initrd, and the second at which the last session started.
+Measured (29 Dec, three MacBookAir7,2, key by f5; Coordination read the
+sheets): from the kernel to the login screen 15.6 to 17.2 s, of which
+NetworkManager-wait-online 7 to 8.6 (cups-browsed asks for it); GRUB's
+menu 4 s; server's services running on a laptop.
+Written in f6, on the clone only, for a key and a workstation clone; the
+cloner asks "Mode e/w", e (exact) by default:
+- masked: NetworkManager-wait-online, ModemManager, phpsessionclean and
+  lynis (timers), smartd; fail2ban only when ssh is not enabled.
+- macpro-fan stays, with a condition: a key also starts a Mac Pro 2013,
+  whose fan it drives. Elsewhere it is skipped.
+- GRUB hidden, one second for Esc (at zero, no rescue on EFI); "quiet".
+- smartctl put on the key by apt, for the sheet; without a network the
+  clone is made all the same.
+Nothing is removed. An update in "exact" undoes it all (lab). The mode
+is in /etc/fusion-2005-mode and in the sheet. Expected: 7 to 9 s less to
+the login screen (75 %: another service may then be the one waited for)
+and 3 s less in GRUB. Not tried: a real start. Its proof: the sheet of
+the same Air, after. A direct EFI start waits for that figure.
 The source is not touched by it: all is done on the clone, after the
 copy (what the cloner puts on its source stays what it is today: itself,
 "fiche", the session and its two packages).
-(proposed) What the sheets must decide; each is kept only if it gains:
-- GRUB: no wait, hidden (Esc still calls it), "quiet": small and safe.
+(proposed) What remains; each is kept only if it gains:
 - A direct EFI start: a key is started by EFI/BOOT/BOOTX64.EFI, without
   options, so the kernel, its initrd and its options in one file (UKI),
   made again at each kernel update. GRUB stays for old PCs (BIOS). 60 %
@@ -626,6 +642,9 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-29  f6: the mode "workstation", on a key only, after three
+            sheets. The sheet finds smartctl in /usr/sbin and says the
+            mode. Lab: T, M, C, both modes, the source's /etc unchanged.
 2026-12-29  docs/github.txt: Coordination's rules for GitHub.
 2026-12-29  f5 (ORCHESTRE 007): f4 confirmed by Alex. Tiger's Shut Down
             turns the computer off, its Restart restarts Tiger alone;
