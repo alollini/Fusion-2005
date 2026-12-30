@@ -14,7 +14,7 @@ F="$HOME/fiche-$NOM-$(date +%m%d%H%M).txt"
 ROOT=0 ; if sudo -v 2>/dev/null ; then ROOT=1 ; else echo "(sans mot de passe : pas de mesure du disque)" ; fi
 lis() { cat "$1" 2>/dev/null | head -1 ; }
 {
-echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f7"
+echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f8"
 echo
 echo "== MACHINE"
 echo "modele      : $(lis /sys/class/dmi/id/product_name)   carte : $(lis /sys/class/dmi/id/board_name)"
@@ -64,7 +64,7 @@ systemctl list-unit-files --state=enabled --no-legend 2>/dev/null | awk '{print 
 echo "-- en echec : $(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')"
 echo "mode        : $(cat /etc/fusion-2005-mode 2>/dev/null || echo exact)"
 echo "GRUB        : $(grep -h -E '^GRUB_(TIMEOUT|TIMEOUT_STYLE|CMDLINE_LINUX_DEFAULT)=' /etc/default/grub /etc/default/grub.d/*.cfg 2>/dev/null | tr '\n' ' ')"
-echo "noyau       : $(cut -c1-150 /proc/cmdline)"
+echo "noyau       : $(sed 's/BOOT_IMAGE=[^ ]* //;s/root=[^ ]* //;s/rootflags=[^ ]* //' /proc/cmdline | cut -c1-150)"
 echo "initrd      : $(du -Lh "/boot/initrd.img-$(uname -r)" 2>/dev/null | cut -f1)   $(grep -h '^MODULES=' /etc/initramfs-tools/initramfs.conf 2>/dev/null)"
 echo "paquets     : $(dpkg-query -f '.\n' -W 2>/dev/null | wc -l)   occupe sur / : $(df -h --output=used / 2>/dev/null | tail -1 | tr -d ' ')"
 echo "-- derniere session Fusion-2005"

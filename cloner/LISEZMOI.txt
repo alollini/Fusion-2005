@@ -64,15 +64,24 @@ SUR UN CLONE INSTALLE
 LE MODE (pour une cle, clone poste)
   e  exact : la copie conforme. C'est la reponse par defaut.
   w  workstation : la cle demarre plus vite et sans lignes a l'ecran.
-     Le demarrage n'attend plus le reseau, les services de serveur sont masques, GRUB
-     est cache (Echap, dans la premiere seconde, montre le menu).
+     Le demarrage n'attend plus le reseau, les services de serveur sont
+     masques, GRUB est cache (Echap, dans la premiere seconde, montre le
+     menu).
      Le systeme source n'est pas modifie. Rien n'est retire de la cle :
-     une mise a jour en "e" remet tout. Pas encore vu demarrer (f7).
+     une mise a jour en "e" remet tout.
+     Vu par Alex sur un MacBook Air (f7) : 8,5 s au lieu de 15,6.
 
 CE QUI NE VOYAGE JAMAIS
-  Dropbox (dossier, identite, programme), sauf les dossiers "garder=" de
-  cloner.conf ; le trousseau, les caches, et ce que cloner.conf dit
-  d'exclure. Clone poste : ni site web ni certificats.
+  Dropbox (dossier, identite, programme) ; le trousseau, les caches, et
+  ce que cloner.conf dit d'exclure. Clone poste : ni site web ni
+  certificats.
+  DEUX EXCEPTIONS, copiees a part meme dans Dropbox :
+  - les dossiers partages des emulateurs (Ptolemy-Ports, ShapeShiftShaver,
+    Basilisk II) : le cloner les lit dans leurs reglages, rien a ecrire ;
+  - les dossiers "garder=" de cloner.conf.
+  Le recapitulatif les nomme ("Garde", "Partage"), avec leur taille, et
+  dit en toutes lettres ("ATTENTION") ce qui ne voyage PAS. Apres la
+  copie, le cloner compte ce qu'ils contiennent, ici et sur le clone.
   L'historique de Ptolemy-Ports (le dossier "NOM history" a cote du
   disque Mac) : ce sont des clones btrfs, qu'une copie referait en entier.
   Le disque Mac lui-meme voyage, s'il n'est pas dans un dossier exclu.
@@ -103,6 +112,8 @@ LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Ptolemy-Ports montre l'ecran du Mac a la taille choisie dans Tiger,
   agrandie a l'ecran : pour la taille exacte de l'ecran, la choisir dans
   Tiger (Preferences Systeme, Moniteurs).
+  Batterie : le menu de Tiger ne la montre pas encore. Sur batterie, a
+  10 % puis a 5 %, un message passe par-dessus Tiger.
   Si l'image est inutilisable : un appui COURT sur le bouton
   d'alimentation doit eteindre proprement (pas encore essaye) ; ne pas
   le maintenir, cela coupe le courant.

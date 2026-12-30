@@ -26,6 +26,7 @@
 
 # Un dossier a copier quand meme, bien qu'il soit dans un dossier exclu
 # (Dropbox ne voyage jamais, sauf ce dossier-ci). Chemin simple, sans * ni ?.
+# Les dossiers partages des emulateurs voyagent d'eux-memes : rien a ecrire.
 #garder=/home/moi/Dropbox/a-garder
 
 # oui : ajoute a l'ecran de connexion la session "Fusion-2005" (essai) :

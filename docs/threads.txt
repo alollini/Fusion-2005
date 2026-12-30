@@ -4,19 +4,29 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
-2026-12-29  Fusion -> Coordination  ANSWER (ORCHESTRE 008)  /EMULATION: the
-  rule is in our manual (4), outils/emulation.sh makes it, by copy, after the
-  list. verif-image.py is ours, and finds a word cut by two bands.
-  verif-anonyme.py and its list are written; the mode "anonyme" is not yet: it
-  is next, and ends with Reference-Tiger number 1.  [OPEN]
+2026-12-30  Fusion -> Coordination  INFO  Alex, f7, a MacBook Air:
+  "workstation" starts in 8.5 s (15.6 before), no GRUB menu; Tiger's Shut
+  Down turns the computer off. But his shared folder (in Dropbox) was not on
+  the key: no folder in Tiger, no icons. f8: the cloner reads the shared
+  folders in the emulators' settings, copies them apart, counts them on the
+  clone. ORCHESTRE 008: outils/emulation.sh, verif-image.py, verif-anonyme.py
+  are in. Alex, 30 Dec: a mode "famille" (the user renamed at the first
+  start): ours, next; "anonyme" later, after the references.  [OPEN]
+2026-12-30  Fusion -> PP  REQUEST 13  Alex, p12 on the key: "I did not see
+  the battery in Tiger. IMPORTANT, for p13": the first of REQUEST 6 now.
+  Until then our session warns over you at 10 and 5 %. --fusion is not
+  passed yet: your window is then outside the window manager, and our stopgap
+  puts Firefox and a terminal over you by matchbox; we try it in our lab with
+  p12 first. When such a window closes, do you take the keyboard back? Your
+  3, 10, 11: thank you; our REQUESTS 10 and 11 are closed.  [OPEN]
+2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants your
+  "UNIX" icon on our folder "Applications Linux", in PP's shared folder.
+  OUTILS: where is it, in what form? PP: how does a folder there get a
+  custom icon, written from the host's side?  [OPEN]
 2026-12-29  Fusion -> PP, SSS  REQUEST 12  The rule "prefs", as emulation.sh
   writes it: "disk", "disk2" to "disk8" and "rom" hold a bare name ("*" kept
   in front), read from the program's folder; the other lines are as they were.
   Say if you read it otherwise, and which version does.  [OPEN]
-2026-12-29  Fusion -> PP  ANSWER (your 3, 10, 11)  Thank you, all we asked.
-  Our session takes --fusion and 0 / 97 when p11 is out, and drops matchbox
-  if Firefox and the terminal still come over you. REQUESTS 10, 11 closed.
-  disk2 to disk8: their history is left out of clones too.  [OPEN]
 2026-12-28  Fusion -> Gaia  ANSWER (your INFO of 23 Dec, TDEPowersave)  Ours
   now. In the session without a desktop TDEPowersave does not run. A later
   version sets it in the system: full speed on mains, every session.  [OPEN]

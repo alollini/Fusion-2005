@@ -19,7 +19,7 @@ umask 022                      # ce que le script cree se lit par tous, quel que
 VERSION=f8
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
-DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; TIG=$(mktemp) ; VIDE="" ; PHOTO=
+DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; VIDE="" ; PHOTO=
 T_EFI=c12a7328-f81f-11d2-ba4b-00a0c93ec93b      # types de partition GPT
 T_BIOS=21686148-6449-6e6f-744e-656564454649
 T_LINUX=0fc63daf-8483-4772-8e79-3d69d8477de4
@@ -28,14 +28,14 @@ SERVEUR=""                     # nom de la machine dont le clone est "serveur" p
 WEB=/var/www/html              # dossier du site web
 FUSION=non                     # oui : ajoute la session sans bureau "Fusion-2005" (essai)
 EXCLUS=() ; EXCLUS_S=() ; EXCLUS_P=()     # a ne pas copier : toujours, serveur, poste
-GARDER=()                      # dossiers a copier quand meme, dans un dossier exclu
+GARDER=()                      # dossiers a copier quand meme, dans un dossier exclu (cloner.conf)
 CONF="" ; CONF_NEUF="" ; FICHE_NEUVE=""
 
 menage() {                     # demonte la cible, supprime la photo
   trap - EXIT INT TERM
   mountpoint -q "$DEST" && umount -R "$DEST"
   [ -n "$PHOTO" ] && [ -d "$PHOTO" ] && btrfs subvolume delete "$PHOTO" >/dev/null
-  rmdir "$DEST" 2>/dev/null ; rm -f "$EXC" "$TIG"
+  rmdir "$DEST" 2>/dev/null ; rm -f "$EXC" "$EXC2" "$TIG" "$LST"
   [ -n "$VIDE" ] && rmdir "$VIDE" 2>/dev/null
 }
 fin()   { menage ; echo ; read -r -p "Appuyez sur Entree pour fermer. " _ ; exit "$1" ; }
@@ -104,21 +104,24 @@ disques_pp() {                 # les disques Mac des reglages de Ptolemy-Ports, 
 historique_de() {              # /x/Tiger.sparsebundle -> /x/Tiger history (ports/history.c de PP)
   case "${1##*/}" in *.*) echo "${1%.*} history" ;; *) echo "$1 history" ;; esac
 }
-garder_regles() {              # regles rsync pour les dossiers "garder=" pris dans un dossier exclu
-  local p a pat i ou n s
-  for p in "${GARDER[@]}" ; do
-    [ -d "${SRC%/}$p" ] || { echo "(garder=$p : absent de cette machine)" >&2 ; continue ; }
-    IFS=/ read -r -a n <<< "${p#/}" ; ou="" ; a=""
-    for ((i=0 ; i<${#n[@]} ; i++)) ; do        # le premier ancetre qu'une exclusion arrete
-      a="$a/${n[i]}"
-      for pat in "${TOUS[@]}" ; do
-        pat=${pat%/} ; s=${pat//[!\/]/}
-        [ ${#s} = $((i+1)) ] || continue       # meme profondeur : "*" ne traverse pas "/"
-        # shellcheck disable=SC2053
-        [[ $a == $pat ]] && { ou=$i ; break 2 ; }
-      done
+arrete() {                     # arrete CHEMIN -> le rang du premier dossier du chemin qu'une exclusion arrete, ou rien
+  local a="" i pat s n
+  IFS=/ read -r -a n <<< "${1#/}"
+  for ((i=0 ; i<${#n[@]} ; i++)) ; do
+    a="$a/${n[i]}"
+    for pat in "${TOUS[@]}" ; do
+      pat=${pat%/} ; s=${pat//[!\/]/}
+      [ ${#s} = $((i+1)) ] || continue         # meme profondeur : "*" ne traverse pas "/"
+      # shellcheck disable=SC2053
+      [[ $a == $pat ]] && { echo "$i" ; return ; }
     done
-    [ -n "$ou" ] || { echo "(garder=$p : deja copie)" >&2 ; continue ; }
+  done
+}
+garder_regles() {              # regles rsync qui ouvrent, dans un dossier exclu, le chemin de chaque dossier garde
+  local p a i ou n
+  for p ; do
+    ou=$(arrete "$p") ; [ -n "$ou" ] || continue
+    IFS=/ read -r -a n <<< "${p#/}"
     a="" ; for ((i=0 ; i<${#n[@]} ; i++)) ; do # + chaque dossier, de l'exclu jusqu'au garde
       a="$a/${n[i]}" ; [ "$i" -ge "$ou" ] && echo "+ $a/" ; done
     echo "+ $p/**"
@@ -126,6 +129,35 @@ garder_regles() {              # regles rsync pour les dossiers "garder=" pris d
       a=${a%/*} ; echo "- $a/*" ; done
   done
 }
+partages() {                   # "emulateur|dossier" : les dossiers partages (lignes "extfs" de leurs reglages)
+  local f d e
+  for f in "${SRC%/}"/home/*/.config/{Ptolemy-Ports,ShapeShiftShaver,BasiliskII}/prefs \
+           "${SRC%/}"/home/*/.{shapeshiftshaver,basilisk_ii}_prefs "${SRC%/}"/EMULATION/*/prefs ; do
+    [ -f "$f" ] || continue
+    case "$f" in *tolemy*) e=Ptolemy-Ports ;; *[Bb]asilisk*) e="Basilisk II" ;; *) e=ShapeShiftShaver ;; esac
+    sed -n 's/^extfs[2-8]\{0,1\} //p' "$f" | tr -d '\r' | while IFS= read -r d ; do
+      case "$d" in /?*) ;;
+        ?*) case "$f" in */EMULATION/*) d=${f%/prefs}/$d ; d=${d#"${SRC%/}"} ;; *) continue ;; esac ;;   # depuis ce dossier
+        *) continue ;; esac
+      printf '%s|%s\n' "$e" "${d%/}"
+    done
+  done
+}
+vrai() {                       # vrai DOSSIER -> son vrai chemin sur la source (liens suivis) ; rien s'il n'existe pas
+  local r
+  r=$(realpath -e -- "${SRC%/}$1" 2>/dev/null) && [ -d "$r" ] || return 1
+  case "$r" in "${SRC%/}"/?*) printf '%s\n' "${r#"${SRC%/}"}" ;; *) return 1 ;; esac
+}
+CAND=() ; QUI=()               # les dossiers a faire voyager, et qui le demande
+ajoute() {                     # ajoute DOSSIER QUI
+  local v x
+  v=$(vrai "$1") || { echo "($2 : $1 n'existe pas ici)" ; return ; }
+  for x in "${!CAND[@]}" ; do                    # deja demande : les deux le disent
+    [ "${CAND[x]}" = "$v" ] && { case "${QUI[x]}" in *"$2"*) ;; *) QUI[x]="${QUI[x]}, $2" ;; esac ; return ; }
+  done
+  CAND+=("$v") ; QUI+=("$2")
+}
+sous_garde() { local g ; for g in "${GARDES[@]}" ; do case "$1" in "$g"/*) return 0 ;; esac ; done ; return 1 ; }
 
 installe() {                   # s'installe dans la source, AVANT la photo
   local moi b ; moi=$(readlink -f "$0") ; b=${SRC%/}
@@ -214,7 +246,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f5, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f8, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
@@ -222,7 +254,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f5 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f8 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -291,6 +323,24 @@ if [ -n "$S" ] ; then
 else L=/nulle-part ; echo "aucun dossier partage dans les reglages de Ptolemy-Ports : pas d'icones" ; fi
 
 echo "disque : $D" ; DEBUT=$(date +%s) ; CHANGER="" ; TERM_OUVERT="" ; DERNIER=""
+# --- La batterie : le menu de Tiger ne la montre pas encore (demande a Ptolemy-Ports).
+# En attendant : sur batterie, a 10 % puis a 5 %, le dire par-dessus Tiger.
+BAT=${FUSION_BATTERIE:-/sys/class/power_supply} ; SEUIL=100 ; TOUR=0
+batterie() {
+  for b in "$BAT"/* ; do
+    [ "$(cat "$b/type" 2>/dev/null)" = Battery ] || continue
+    [ "$(cat "$b/status" 2>/dev/null)" = Discharging ] || { SEUIL=100 ; return ; }
+    c=$(cat "$b/capacity" 2>/dev/null) ; case "$c" in ''|*[!0-9]*) return ;; esac
+    for s in 5 10 ; do
+      if [ "$c" -le $s ] && [ "$SEUIL" -gt $s ] ; then
+        SEUIL=$s ; echo "$(date +%T) batterie : $c %"
+        xmessage -center "Batterie : $c %.  Branchez le secteur, ou eteignez le Mac (menu Pomme, Eteindre)." &
+        return
+      fi
+    done
+    return
+  done
+}
 "$P" & PP=$!
 while kill -0 $PP 2>/dev/null ; do
   demande Firefox && ouvre firefox "$F"
@@ -300,6 +350,7 @@ while kill -0 $PP 2>/dev/null ; do
     [ -n "$DERNIER" ] && ! kill -0 "$TERM_OUVERT" 2>/dev/null && TERM_OUVERT=$DERNIER
   fi
   demande "Changer de session" && CHANGER=oui
+  TOUR=$((TOUR + 1)) ; [ $((TOUR % 30)) = 0 ] && batterie     # pas avant 30 s : la fenetre du Mac la couvrirait
   sleep 1
 done
 wait $PP ; C=$? ; DUREE=$(($(date +%s) - DEBUT))
@@ -570,14 +621,22 @@ disques_pp > "$TIG"            # l'historique de Ptolemy-Ports : des clones btrf
 while IFS= read -r d ; do      # recopierait en entier. Jamais dans un clone.
   TOUS+=("$(motif "$(historique_de "$d")")/")
 done < "$TIG"
-garder_regles > "$EXC" ; printf '%s\n' "${TOUS[@]}" >> "$EXC"
+for d in "${SRC%/}"/home/*/Dropbox ; do     # un Dropbox qui est un lien : son vrai dossier ne voyage pas non plus
+  [ -L "$d" ] && d=$(vrai "${d#"${SRC%/}"}") && TOUS+=("$(motif "$d")/")
+done
+printf '%s\n' "${TOUS[@]}" > "$EXC"
+# Ce qui doit voyager quand meme : les "garder=" de cloner.conf, et les dossiers partages que
+# nomment les reglages des emulateurs (sans eux, pas de dossier partage dans le Mac).
+for d in "${GARDER[@]}" ; do ajoute "$d" cloner.conf ; done
+while IFS='|' read -r e d ; do ajoute "$d" "dossier partage de $e" ; done < <(partages)
+cat "$TIG" > "$LST" ; [ ${#CAND[@]} -gt 0 ] && printf '%s\n' "${CAND[@]}" >> "$LST"
 
 # --- 4. Mesure, AVANT toute ecriture (pour M aussi) --------------------------
 titre "Mesure de ce qu'il faut copier (rien n'est modifie ; une minute ou deux)"
 RS="rsync -axHAXS --numeric-ids --delete --exclude-from=$EXC"
 VIDE=$(mktemp -d) || stop "dossier temporaire"
 R=$($RS -8 --dry-run --stats --out-format='%n' "${SRC%/}/" "$VIDE/" 2>/dev/null |
-  awk -v liste="$TIG" '
+  awk -v liste="$LST" '
     BEGIN { while ((getline l < liste) > 0) { sub(/^\//, "", l) ; d[l] = 1 } }
     { n = $0 ; sub(/\/$/, "", n) }              # un dossier (.sparsebundle) ou un fichier (.dsk)
     (n in d) { print "voyage:/" n }
@@ -590,9 +649,36 @@ case "$A" in
   *) PLACE=$(lsblk -bno SIZE "$(trouve "$D" LABEL MASTER_ROOT)") ;;
 esac
 case "$PLACE" in ''|*[!0-9]*) stop "taille de la cible inconnue" ;; esac
+# Chaque dossier a faire voyager : la copie generale le prend-elle ? Sinon il est copie a part
+# (7 bis), depuis le systeme vivant : ni l'exclusion, ni un lien, ni un sous-volume ne l'arretent.
+DEV=$(stat -c %d "${SRC%/}/") ; GARDES=() ; VOY=() ; LIGNES=() ; NPP=0
+for i in "${!CAND[@]}" ; do
+  c=${CAND[i]} ; q=${QUI[i]} ; o=$(du -sxb "${SRC%/}$c" 2>/dev/null | cut -f1) ; o=${o:-0}
+  ici=non ; [ "$(stat -c %d "${SRC%/}$c")" = "$DEV" ] && ici=oui
+  if [ $ici = oui ] && grep -qxF "$c" <<< "$VOYAGE" ; then
+    case "$q" in cloner.conf*) ;; *) LIGNES+=(" Partage: $c ($(go "$o")) VOYAGE avec le clone ($q)") ;; esac
+  else
+    ou=$(arrete "$c") ; s=${c//[!\/]/} ; non=""
+    case "$c" in *[\*\?\[\\]*) non="un nom avec * ? [ ou \\" ;; /?*/?*) ;; *) non="un seul niveau" ;; esac
+    case "$q" in cloner.conf*) ;; *)             # pris d'office seulement DANS un dossier exclu de ce disque
+      [ $ici = oui ] || non="sur un autre disque"
+      { [ -n "$ou" ] && [ "$ou" -lt $((${#s} - 1)) ] ; } || non=${non:-"un dossier exclu en entier"} ;;
+    esac
+    if [ -n "$non" ] ; then
+      LIGNES+=(" ATTENTION : $c ne voyage PAS ($q ; $non)."
+               "          Pour le prendre quand meme : une ligne garder= dans cloner.conf.")
+      continue
+    fi
+    GARDES+=("$c") ; BESOIN=$((BESOIN + o))
+    LIGNES+=(" Garde  : $c ($(go "$o")) VOYAGE, copie a part ($q)")
+  fi
+  VOY+=("$c") ; case "$q" in *Ptolemy*) NPP=$((NPP + 1)) ;; esac
+done
+{ garder_regles "${GARDES[@]}" ; printf '%s\n' "${TOUS[@]}" ; } > "$EXC2"
+RS2="rsync -axHAXS --numeric-ids --delete --exclude-from=$EXC2"
 TIGRE=()
 while IFS= read -r d ; do
-  if grep -qxF "$d" <<< "$VOYAGE" ; then
+  if grep -qxF "$d" <<< "$VOYAGE" || sous_garde "$d" ; then
     o=$(du -sb "${SRC%/}$d" 2>/dev/null | cut -f1)
     TIGRE+=(" Tiger  : $d ($(go "$o")) VOYAGE avec le clone")
   else
@@ -616,7 +702,11 @@ echo " Clone  : $GENRE"
 [ "$MODE" = w ] && echo " Mode   : workstation (services masques et GRUB cache, sur la cle seulement)"
 echo " Taille : $(go "$BESOIN") a copier, $(go "$PLACE") sur la cible"
 printf '%s\n' "${TIGRE[@]}"
-for d in "${GARDER[@]}" ; do [ -d "${SRC%/}$d" ] && echo " Garde  : $d" ; done
+[ ${#LIGNES[@]} -gt 0 ] && printf '%s\n' "${LIGNES[@]}"
+if [ "$FUSION" = oui ] && [ "$NPP" = 0 ] ; then
+  echo " ATTENTION : aucun dossier partage de Ptolemy-Ports ne voyage. Dans la session Fusion-2005 :"
+  echo "          pas de dossier partage dans Tiger, ni les icones Firefox et Terminal."
+fi
 if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle ?
   f=${SRC%/}/usr/share/xsessions/fusion-2005.desktop
   echo " Fusion : session \"Fusion-2005\" a l'ecran de connexion."
@@ -708,6 +798,19 @@ $RS --info=progress2 "$DE" "$DEST/" ; rc=$?
 titre "Verification 1/2 : relecture complete (long, sans rien a faire)"
 ECARTS=$($RS --checksum --dry-run --itemize-changes "$DE" "$DEST/" | tee /dev/stderr | wc -l)
 [ -n "$PHOTO" ] && [ "$ECARTS" != 0 ] && stop "$ECARTS ecarts entre source et clone"
+# --- 7 bis. Les dossiers gardes, a part ; puis la preuve qu'ils sont dans le clone -------------
+for g in "${GARDES[@]}" ; do
+  titre "Dossier garde : $g"
+  for _ in 1 2 ; do            # une seconde fois si le dossier a change pendant la copie
+    $RS2 -R "${SRC%/}/./${g#/}/" "$DEST/" ; rc=$?
+    [ $rc = 0 ] || [ $rc = 24 ] || stop "copie de $g (rsync, code $rc)"
+    a=$(find "${SRC%/}$g" -xdev | wc -l) ; b=$(find "$DEST$g" 2>/dev/null | wc -l)
+    [ "$a" = "$b" ] && break
+  done
+  [ "$a" = "$b" ] || stop "$g : $a elements ici, $b sur le clone"
+  echo "$g : $b elements, sur le clone"
+done
+for c in "${VOY[@]}" ; do [ -d "$DEST$c" ] || stop "$c manque dans le clone" ; done
 titre "Verification 2/2 : controle btrfs de la cible"
 btrfs scrub start -B "$DEST" | grep -E "Error summary|Status" ||
   stop "le controle btrfs signale des erreurs : cle ou disque douteux"

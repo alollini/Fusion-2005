@@ -316,10 +316,29 @@ What Coordination's reading of f1 found, mended in f2 (28 Dec).
   Refused: two levels at least. "exclure=/*" and the like: refused too.
   The summary says whether the Tiger disk travels, and its size.
 
-A folder kept though Dropbox never travels (Alex, 28 Dec): garder=. His
-  Dropbox/CLASSIC/UNIX is named in all his settings and holds his test
-  files. The cloner writes rsync's rules for it: the folders down to it,
-  all that is in it, not their neighbours.
+Folders that travel though Dropbox never does (Alex, 28 and 30 Dec). His
+  Dropbox/CLASSIC/UNIX is the emulators' shared folder: named in all his
+  settings, his test files and UNIX/debug are in it. Without it on a
+  clone: no shared folder in the Mac, and none of our icons (below).
+  f8: the cloner finds them itself. Each "extfs" line of the settings of
+  Ptolemy-Ports, ShapeShiftShaver and Basilisk II (each account's, and
+  /EMULATION's) is a folder to take; so is each garder= of cloner.conf.
+  By its true path (links followed). If the general copy takes it:
+  nothing more. If not, it is copied apart (step 7 bis), from the
+  running system, by rsync -R with rules that open only its path: an
+  exclusion, a link, a btrfs sub-volume do not stop it. A shared folder
+  is taken unasked only INSIDE an excluded folder of this very disk:
+  never a whole excluded folder (all of Dropbox), never another disk;
+  those need a garder= line, and the summary says so. Its size is in the
+  measure, before any write. After the copy: the count of what is in it,
+  here and on the clone; not equal: the cloner stops.
+  A Dropbox that is a link: its true folder does not travel either.
+  Why (Alex's fourth trial, below): f2 to f7 took the folder by rsync's
+  rules in the general copy, and only with a garder= line. Lab, f7:
+  without that line, no folder and not a word in the summary; with it
+  but Dropbox a sub-volume, "Garde" in the summary and an empty folder.
+  Which it was on Alex's computer is not known; f8 covers both, and the
+  summary now says what does NOT travel.
 
 The session says what is missing (f2): no Ptolemy-Ports, or no Mac disk
   at the place its settings name: a message, then back to the login
@@ -420,6 +439,35 @@ Alex's third trial (29 Dec, by Coordination, ORCHESTRE 007): f4 on the
   session he has neither Firefox nor a terminal, and "Shut Down" brings
   the login screen back. Both are f5's.
 
+Alex's fourth trial (30 Dec; the key updated by f7 in "workstation", PP
+  p12 and SSS r89 on it; one of the MacBook Airs). Seen by him: no GRUB
+  menu; in the session, Tiger's Shut Down turns the computer off (f5:
+  seen); the Trinity session good. No line of systemd at the end
+  either: it is what "quiet" does, failures would still show. NOT there:
+  his folder UNIX, so no shared folder in Tiger and no "Applications
+  Linux" (f8, above). No battery in Tiger's menu (below).
+  His sheet: 8.5 s from the kernel to the end of the start (15.6 before);
+  the login screen starts 4.8 s after the kernel's 3.4 (it waits for the
+  firewall, 1.4 s, not for the network on line: as guessed). The inside
+  disk's wear is read now (smartctl): 210 hours, nothing reallocated.
+  One measure of one thread was three times too slow, the others as
+  before: something else ran; to see again on the next sheet.
+
+The battery (Alex, 30 Dec: "IMPORTANT"). In Tiger's menu it is PP's work
+  (REQUEST 6; asked again for p13): the Mac's own power chip must tell
+  it. Until then our session, on battery, says so over Tiger at 10 %,
+  then at 5 % (xmessage; again after the mains came and went). Lab: seen
+  with a false battery, the keyboard back to PP once closed.
+
+The mode "famille" (Alex, 30 Dec). NOT WRITTEN: next. An exact clone; at
+  its first start, by itself and before the login screen, it asks the
+  new user's name and password (the clone's user is renamed), and one
+  password opens the session and the keyring; Firefox's saved passwords
+  stay. /root/personnaliser.sh does all of it today, by hand, as root in
+  a text console (from the VQ9): the mode starts it by itself. To see
+  then: the emulators' settings and the kept folder follow the renamed
+  home; a Firefox main password, if he has one, is not changed by it.
+
 Shut Down and Restart in the session (Alex and ORCHESTRE 007, 3.2; f5).
   Tiger's Shut Down turns the computer off (systemctl poweroff, which
   Debian allows to whoever sits at the screen); Tiger's Restart starts
@@ -454,7 +502,9 @@ Shut Down and Restart in the session (Alex and ORCHESTRE 007, 3.2; f5).
   Seen in the lab on a false home; not on a real one.
 
 The mode "anonyme" (Coordination and Alex, 29 Dec): for a computer that is
-  given away. NOT WRITTEN YET. A list of what is copied, never of what is
+  given away. NOT WRITTEN YET, and not next (Alex, 30 Dec): it waits for
+  the clean disks of /EMULATION/REFERENCES, hardly begun.
+  A list of what is copied, never of what is
   erased; the target made new; the source untouched. From /EMULATION: the
   programs, the ROMs, the references; the work disk is a new copy of the
   reference. Reference-Tiger, never Tiger-installed. /etc: only the files
@@ -571,10 +621,13 @@ Tiger, then his 2 TB disk read-only, when PP has answered REQUEST 1;
 3. classic-mac-tools' installer, once it works under 8.1. The rest
 waits. One trial at most at the end of a round.
 
-Here: f5 (29 Dec): Shut Down, Firefox and the terminal in the session.
-Next, in this order: what Alex's trial of f5 shows; "workstation"
-(below) once his three sheets are here; then performance on mains
-(section 4), and Wi-Fi, brightness, volume and sleep in the session.
+Here: f8 (30 Dec): Shut Down and "workstation" seen by Alex; his shared
+folder must now be on the key, and the icons in Tiger with it.
+Next, in this order: what his trial of f8 shows; the mode "famille";
+--fusion of PP p12 (the Mac's screen and G4s by the host; to try in the
+lab under our stopgap first: its window is outside the window manager);
+then performance on mains (section 4), Wi-Fi, brightness, volume and
+sleep in the session. "anonyme": after the references.
 
 Two ways to clone (ORCHESTRE 007, 3.4; Alex, 28 Dec: "are all these
 packages needed?"). "exact": today's. "workstation": fewer packages, less
@@ -656,6 +709,9 @@ without value first, and "exact" stays the default.
   ejection were not tried in a lab; Alex has since started a MacBook Air
   on a key made with it, and on one made by f1 (28 Dec). "M" on an
   inside disk replaces the installed system, user included.
+- A line that is not in the summary is not missed: nobody saw that the
+  kept folder was absent, for six versions. The summary says what does
+  NOT travel, and the cloner counts on the clone what it promised.
 - SDL's full screen needs a window manager; and a lab screen of the very
   size that PP is set to hides it (section 2).
 - A clone brings the source's settings of PP and Tiger's own choice of
@@ -685,6 +741,12 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  f8, after Alex's fourth trial (f7: "workstation" 8.5 s, no
+            GRUB, Shut Down good; his shared folder not on the key):
+            the emulators' shared folders are found in their settings,
+            copied apart, counted on the clone; the summary says what
+            does not travel. The session warns of a low battery. Asked:
+            a mode "famille" (next); "anonyme" later. Lab: T, M, C.
 2026-12-29  f8 (ORCHESTRE 008): /EMULATION, its rule and its script;
             verif-image, verif-anonyme and its list; the cloner leaves
             out the history of PP's disk2 to disk8 and of /EMULATION.
