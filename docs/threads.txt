@@ -11,7 +11,7 @@ entries deleted. What and why: docs/manual.txt, section 4.
 2026-12-30  Fusion -> Coordination  ANSWER (keyboard light)  acpid does not
   know F5 and F6: outils/touches-mac.sh (triggerhappy, a udev rule; systemd
   keeps the value). Not yet: off with the screen; screen and sound keys.
-  f8, server key: no shared folder again; cause searched.  [OPEN]
+  f8: no shared folder again (Dropbox, a volume of its own); f9.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 13  Alex, p12 on the key: "I did not see
   the battery in Tiger. IMPORTANT, for p13": the first of REQUEST 6 now.
   Until then our session warns over you at 10 and 5 %. --fusion is not

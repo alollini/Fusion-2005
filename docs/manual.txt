@@ -771,6 +771,16 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  f9, after Alex's fifth trial (f8, a key from the Mac Pro,
+            started on a MacBook Air: no shared folder, no icons). His
+            /etc/cloner.conf had no "garder" line, and f8 took a share in
+            a Dropbox that is a volume of its own for "another disk": one
+            ATTENTION line, unseen, and the clone was made. f9: such a
+            share is taken when in /home inside an excluded folder; with
+            no share of PP at all, a question, "no" by default. LESSON:
+            what Alex calls a deal-breaker stops the cloner, a line does
+            not. Lab: sub-volume without garder (T, M), share on a disk
+            outside /home (refused, question). NOT seen on a real key.
 2026-12-30  outils/touches-mac.sh: F5 and F6 light a Mac's keyboard, in
             the system (triggerhappy; acpid does not know these keys).
             The sheet tells the light. Lab only. SIGNING_KEY is in.

@@ -17,7 +17,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f8
+VERSION=f9
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; VIDE="" ; PHOTO=
@@ -661,9 +661,10 @@ for i in "${!CAND[@]}" ; do
   else
     ou=$(arrete "$c") ; s=${c//[!\/]/} ; non=""
     case "$c" in *[\*\?\[\\]*) non="un nom avec * ? [ ou \\" ;; /?*/?*) ;; *) non="un seul niveau" ;; esac
-    case "$q" in cloner.conf*) ;; *)             # pris d'office seulement DANS un dossier exclu de ce disque
-      [ $ici = oui ] || non="sur un autre disque"
-      { [ -n "$ou" ] && [ "$ou" -lt $((${#s} - 1)) ] ; } || non=${non:-"un dossier exclu en entier"} ;;
+    case "$q" in cloner.conf*) ;; *)             # pris d'office seulement DANS un dossier exclu, meme si ce
+      case "$ici$c" in non/home/*) ;; non*) non=${non:-"sur un autre disque, hors de /home"} ;; esac   # dossier est un
+      if [ -z "$ou" ] ; then non=${non:-"sur un autre disque"}       # sous-volume ou un autre disque, dans /home (f9)
+      elif [ "$ou" -ge $((${#s} - 1)) ] ; then non=${non:-"un dossier exclu en entier"} ; fi ;;
     esac
     if [ -n "$non" ] ; then
       LIGNES+=(" ATTENTION : $c ne voyage PAS ($q ; $non)."
@@ -707,6 +708,7 @@ printf '%s\n' "${TIGRE[@]}"
 if [ "$FUSION" = oui ] && [ "$NPP" = 0 ] ; then
   echo " ATTENTION : aucun dossier partage de Ptolemy-Ports ne voyage. Dans la session Fusion-2005 :"
   echo "          pas de dossier partage dans Tiger, ni les icones Firefox et Terminal."
+  SANS=oui
 fi
 if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle ?
   f=${SRC%/}/usr/share/xsessions/fusion-2005.desktop
@@ -729,6 +731,9 @@ case "$A" in
   C) echo " Action : la partition LINUX est effacee, macOS est garde" ; MOT=OUI ;;
   T) echo " Action : TOUT ce disque est EFFACE" ; MOT=EFFACER ;;
 esac
+if [ "${SANS:-}" = oui ] ; then  # f8 ne faisait que le dire : la ligne passait inapercue (Alex, 30 dec.)
+  read -r -p "Faire ce clone SANS dossier partage dans Tiger ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
+fi
 read -r -p "Taper $MOT pour lancer : " r
 [ "$r" = "$MOT" ] || stop "abandon"
 installe
