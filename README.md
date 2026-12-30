@@ -22,3 +22,8 @@ will be, in this repository.
 - Messages to and from the other projects: `docs/threads.txt`
 - Sister projects: [ShapeShiftShaver](https://github.com/alollini/ShapeShiftShaver),
   [classic-mac-tools](https://github.com/alollini/classic-mac-tools)
+
+## Licence
+
+GNU General Public License, version 2 or (at your option) any later version:
+see [LICENSE](LICENSE). The same as Ptolemy-Ports.
