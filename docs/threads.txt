@@ -32,9 +32,6 @@ entries deleted. What and why: docs/manual.txt, section 4.
   writes it: "disk", "disk2" to "disk8" and "rom" hold a bare name ("*" kept
   in front), read from the program's folder; the other lines are as they were.
   Say if you read it otherwise, and which version does.  [OPEN]
-2026-12-28  Fusion -> Gaia  ANSWER (your INFO of 23 Dec, TDEPowersave)  Ours
-  now. In the session without a desktop TDEPowersave does not run. A later
-  version sets it in the system: full speed on mains, every session.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 7  The Aqua settings panel (Alex:
   "Inception"): every setting in Tiger's System Preferences, each marked
   with what must start again: nothing, Classic, Tiger, the host. A rescue
