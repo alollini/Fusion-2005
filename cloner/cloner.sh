@@ -247,15 +247,15 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f8, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f9, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
-#   Firefox, le terminal   : des icones, dossier "Applications Linux" du dossier partage de PP.
+#   Firefox, le terminal   : des icones, dossier "Applications Unix" du dossier partage de PP.
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f8 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f9 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -315,7 +315,8 @@ else echo "matchbox-window-manager absent : le plein ecran peut ne pas prendre t
 F=$(present firefox firefox-esr) ; T=$(present lxterminal x-terminal-emulator)
 S=$(sed -n 's/^extfs[2-8]\{0,1\} //p' "$R" | while IFS= read -r d ; do    # le premier dossier partage
       [ -d "$d" ] && [ -w "$d" ] && { printf '%s\n' "$d" ; break ; } ; done)
-L="$S/Applications Linux"
+L="$S/Applications Unix"        # un seul nom partout (ORCHESTRE 009) ; l'ancien dossier est renomme
+[ -n "$S" ] && [ -d "$S/Applications Linux" ] && [ ! -e "$L" ] && mv "$S/Applications Linux" "$L"
 if [ -n "$S" ] ; then
   [ -n "$F" ] && icone Firefox
   [ -n "$T" ] && icone Terminal
@@ -372,6 +373,13 @@ fi
 echo "fin $(date '+%F %T')"
 FIN_SESSION
   chmod 755 "$1/usr/local/bin/fusion-2005-session" || stop "session Fusion"
+  # La liste de ce que le Mac pourra faire lancer (ORCHESTRE 009, C) : des fichiers .desktop, a
+  # root, hors de tout dossier partage. Personne ne la lit encore (la porte "hote_lance" est a venir).
+  d="$1/EMULATION/Applications Unix" ; mkdir -p "$d" && chmod 755 "$1/EMULATION" "$d"
+  for p in Firefox:firefox Firefox:firefox-esr LXTerminal:lxterminal ; do
+    [ -f "$1/usr/share/applications/${p#*:}.desktop" ] && [ ! -e "$d/${p%:*}.desktop" ] &&
+      install -m 644 "$1/usr/share/applications/${p#*:}.desktop" "$d/${p%:*}.desktop"
+  done
   p=$(paquets_manquants "$1")
   if [ -n "$p" ] ; then
     if [ -z "$1$ESSAI" ] ; then                                # la source est ce systeme : les installer

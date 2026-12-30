@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# touches-mac.sh - les touches d'eclairage du clavier d'un Mac (F5, F6) sous Debian, Q4OS...
+# touches-mac.sh - les touches de lumiere d'un Mac sous Debian, Q4OS : clavier (F5, F6), ecran (F1, F2).
 # Dans le SYSTEME, pas dans un bureau : elles marchent a la console, sous Trinity, et sous
 # un programme en plein ecran qui tient le clavier. https://github.com/alollini/Fusion-2005
 #
@@ -16,12 +16,16 @@
 set -u ; export LC_ALL=C
 LED=${TOUCHES_LED:-/sys/class/leds/smc::kbd_backlight}
 T=/etc/triggerhappy/triggers.d/touches-mac.conf ; U=/etc/udev/rules.d/90-touches-mac.rules
+ECR=${TOUCHES_ECRAN:-$(ls -d /sys/class/backlight/* 2>/dev/null | head -1)}
 case "${1:-installer}" in
-plus|moins)                    # seize paliers de 0 au maximum (255)
-  [ -w "$LED/brightness" ] || exit 0
+ecran-plus|ecran-moins) LED=$ECR ; set -- "${1#ecran-}" ;; esac    # l'ecran : meme calcul, autre fichier
+case "${1:-installer}" in
+plus|moins)                    # seize paliers de 0 au maximum
+  [ -n "$LED" ] && [ -w "$LED/brightness" ] || exit 0
   m=$(cat "$LED/max_brightness") ; v=$(cat "$LED/brightness") ; p=$(( (m + 8) / 16 )) ; [ "$p" -ge 1 ] || p=1
   if [ "$1" = plus ] ; then v=$((v + p)) ; else v=$((v - p)) ; fi
   [ "$v" -lt 0 ] && v=0 ; [ "$v" -gt "$m" ] && v=$m
+  [ "$LED" = "$ECR" ] && [ "$v" -lt "$p" ] && v=$p          # l'ecran ne s'eteint jamais par une touche
   echo "$v" > "$LED/brightness" ;;
 ecoute)
   echo "Appuyez sur F1, F2, F5, F6, F10, F11, F12 (15 secondes)..."
@@ -43,12 +47,17 @@ KEY_KBDILLUMUP    1  /usr/local/sbin/touches-mac plus
 KEY_KBDILLUMUP    2  /usr/local/sbin/touches-mac plus
 KEY_KBDILLUMDOWN  1  /usr/local/sbin/touches-mac moins
 KEY_KBDILLUMDOWN  2  /usr/local/sbin/touches-mac moins
+KEY_BRIGHTNESSUP    1  /usr/local/sbin/touches-mac ecran-plus
+KEY_BRIGHTNESSUP    2  /usr/local/sbin/touches-mac ecran-plus
+KEY_BRIGHTNESSDOWN  1  /usr/local/sbin/touches-mac ecran-moins
+KEY_BRIGHTNESSDOWN  2  /usr/local/sbin/touches-mac ecran-moins
 FIN
   mkdir -p "${U%/*}" && cat > "$U" <<'FIN'
 # Pose par touches-mac : tout utilisateur peut regler l'eclairage du clavier (triggerhappy n'est pas root).
 ACTION=="add", SUBSYSTEM=="leds", KERNEL=="smc::kbd_backlight", RUN+="/bin/chmod a+w /sys/class/leds/%k/brightness"
+ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chmod a+w /sys/class/backlight/%k/brightness"
 FIN
-  udevadm control --reload 2>/dev/null ; [ -e "$LED/brightness" ] && chmod a+w "$LED/brightness"
+  udevadm control --reload 2>/dev/null ; for f in "$LED" "$ECR" ; do [ -n "$f" ] && [ -e "$f/brightness" ] && chmod a+w "$f/brightness" ; done
   systemctl enable triggerhappy >/dev/null 2>&1 ; systemctl restart triggerhappy 2>/dev/null
   if [ -e "$LED/brightness" ] ; then echo "Installe. Ce clavier s'eclaire : essayez F5 et F6 (valeur : $(cat "$LED/brightness"))."
   else echo "Installe. Cette machine n'a pas de clavier eclaire : rien ne change ici ; ses clones l'auront." ; fi ;;

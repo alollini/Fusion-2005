@@ -95,7 +95,7 @@ LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
     (un clonage peut y tourner), il reste seul a l'ecran ; l'ordinateur
     s'eteint quand on le ferme.
     Redemarrer : Tiger seul redemarre.
-    Le dossier "Applications Linux", dans le premier dossier partage de
+    Le dossier "Applications Unix", dans le premier dossier partage de
     Ptolemy-Ports, a trois icones, bonnes aussi pour le Dock :
       Firefox, Terminal : le programme de Linux s'ouvre par-dessus Tiger ;
         deja ouvert, il repasse devant. Revenir a Tiger : le fermer, ou

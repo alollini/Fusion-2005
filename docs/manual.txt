@@ -545,7 +545,7 @@ The mode "anonyme" (Coordination and Alex, 29 Dec): for a computer that is
 
 Firefox and the terminal in the session (ORCHESTRE 007, 3.3; f5). The way
   chosen: icons in Tiger, no key. At its start the session writes a
-  folder "Applications Linux" in the first shared folder of PP's
+  folder "Applications Unix" in the first shared folder of PP's
   settings (on this side, nothing in Tiger): Firefox, Terminal, Changer
   de session. Each is a small Mac application whose program is three
   lines of shell: it writes an empty file "demande.N" in itself. The
@@ -771,6 +771,18 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  ORCHESTRE 009, our part. B: touches-mac takes the screen's
+            keys too (F1, F2; never to black). The sound's keys: not
+            written, the sound server of the three sessions is not known
+            yet. C: the folder is "Applications Unix" (the old one is
+            renamed by the session); the list of what the Mac may have
+            started is /EMULATION/Applications Unix, .desktop files of
+            root, made on each clone (Firefox, LXTerminal), read by
+            nobody yet. The stopgap of f5 (icons in the shared folder,
+            which the Mac can write) leaves when "hote_lance" exists:
+            classic-mac-tools, SSS, PP. A: the session files of
+            Fusion-2005 and Fusion-1999 are ours, after PP's --fits and
+            SSS's exit codes. Lab only; the renaming was not run.
 2026-12-30  f9, after Alex's fifth trial (f8, a key from the Mac Pro,
             started on a MacBook Air: no shared folder, no icons). His
             /etc/cloner.conf had no "garder" line, and f8 took a share in
