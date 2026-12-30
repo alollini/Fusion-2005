@@ -480,7 +480,8 @@ The keys of a Mac's keyboard light (Coordination and Alex, 30 Dec). On
 
 Wishes noted, not begun (Alex, 30 Dec). Tiger's "Log Out" must
   bring back the host's login screen: asked of PP (REQUEST 15), which
-  alone can see it; until then, the icon "Changer de session". No automatic login on a key: it
+  alone can see it; until then, the icon "Changer de session".
+  No automatic login on a key: it
   keeps the keyring shut (Firefox's card autofill); the cloner sets
   none, and "personnaliser" checks that it is off. A lesser computer
   uses the Trinity session of the same key. (proposed) A session
