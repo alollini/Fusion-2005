@@ -732,7 +732,6 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 9. OPEN QUESTIONS
 -----------------
-- The licence of this repository: Alex to say (PP is GPL-2.0-or-later).
 - Library in the sparsebundle at first: Alex has not answered.
 - Encryption of the key.
 - Which formats after WebP (AVIF, HEIC: heavy on a real G4, the host's
@@ -741,6 +740,9 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  Licence (Alex): GPL version 2 or later, as Ptolemy-Ports;
+            LICENSE is its file, copied as it is. A first "Run workflow"
+            failed: the secret SIGNING_KEY is not in this repository.
 2026-12-30  f8, after Alex's fourth trial (f7: "workstation" 8.5 s, no
             GRUB, Shut Down good; his shared folder not on the key):
             the emulators' shared folders are found in their settings,

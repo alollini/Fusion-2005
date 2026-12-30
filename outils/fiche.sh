@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # fiche.sh - la fiche d'une machine, pour en comparer plusieurs
 # Ecrit par Coordination, 29 dec. 2026 ; tenu ici depuis (Fusion-2005) : la partie
 # DEMARRAGE est plus longue. Les mesures du processeur et des disques sont les siennes.

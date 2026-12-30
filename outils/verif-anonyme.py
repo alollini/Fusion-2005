@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 # verif-anonyme.py - un clone "anonyme" porte-t-il encore quelque chose de son auteur ?
 #
 #   sudo python3 -I verif-anonyme.py MOTS.txt CIBLE       (la cible montee, /boot/efi aussi)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 # verif-image.py - Coordination, 29 dec. 2026 ; tenu ici depuis (Fusion-2005). Pour les
 # disques des emulateurs ; pour un clone entier : verif-anonyme.py, qui s'en sert.
 #

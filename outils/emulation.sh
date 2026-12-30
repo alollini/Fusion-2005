@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # emulation.sh - range tout ce qui sert aux emulateurs dans /EMULATION (ORCHESTRE 008, 5)
 # Usage :   sudo bash emulation.sh
 # Il montre ce qu'il va copier, puis attend votre mot. Il COPIE : rien n'est deplace, efface
