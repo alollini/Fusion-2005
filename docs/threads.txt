@@ -38,7 +38,7 @@ entries deleted. What and why: docs/manual.txt, section 4.
   through the PowerBook's power chip, so that Tiger's own menu shows it.
   Dashboard's weather and currencies, whose servers no longer answer:
   patched widgets in "10.4.13 alollini" (Alex, 28 Dec).  [OPEN]
-2026-12-28  Fusion -> PP  REQUEST 5  (a) Each screen of the host a true screen of the Mac.
+2026-12-28  Fusion -> PP  REQUEST 5  (a) Each screen of the host, a Mac screen.
   (b) A proof in your log, on each of Alex's computers: Quartz Extreme and
   Core Image on, pictures a second for a dragged window.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 4  A door for host programs. A small Tiger
