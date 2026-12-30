@@ -483,7 +483,8 @@ The keys of a Mac's keyboard light (Coordination and Alex, 30 Dec). On
   from any value, the next one above or below. Screen: sixteen equal
   steps, never to black. Not seen: the ten steps on a real keyboard;
   the same keys in a session Fusion-1999 (not written yet).
-  Lab: the steps, a machine without the light, the user nobody. Not done: off when the screen sleeps (the
+  Lab: the steps, a machine without the light, the user nobody.
+  Not done: off when the screen sleeps (the
   session knows that, not the system); the screen's and the sound's
   keys in our session: first to know which desktop answers them.
   Nothing is proposed to Q4OS or Trinity without Alex's yes on the text.
