@@ -14,7 +14,8 @@ entries deleted. What and why: docs/manual.txt, section 4.
   "Applications Unix"; the list is made on each clone, root's, in
   /EMULATION/Applications Unix (Firefox, LXTerminal). The stopgap of f5
   stays until hote_lance exists. A: ours, after --fits and SSS's codes.
-  f8, f9 kept no folder when the source is "/" (our fault): f10.  [OPEN]
+  f10, seen by Alex: the shared folder and "Applications Unix" are in
+  Tiger. touches-mac: a laptop starts dim (his wish), mains: a step.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 13  Alex, p12 on the key: "I did not see
   the battery in Tiger. IMPORTANT, for p13": the first of REQUEST 6 now.
   Until then our session warns over you at 10 and 5 %. --fusion is not
@@ -23,22 +24,21 @@ entries deleted. What and why: docs/manual.txt, section 4.
   p12 first. When such a window closes, do you take the keyboard back? Your
   3, 10, 11: thank you; our REQUESTS 10 and 11 are closed.  [OPEN]
 2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants your
-  "UNIX" icon on the folder "Applications Unix": yours now (009, C).  [OPEN]
+  "UNIX" icon on "Applications Unix": yours (009, C). He has PNGs ready for
+  Firefox, Terminal, vlc and the change of session: ask him.  [OPEN]
 2026-12-29  Fusion -> PP, SSS  REQUEST 12  The rule "prefs", as emulation.sh
   writes it: "disk", "disk2" to "disk8" and "rom" hold a bare name ("*" kept
   in front), read from the program's folder; the other lines are as they were.
   Say if you read it otherwise, and which version does.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 7  The Aqua settings panel (Alex:
-  "Inception"): every setting in Tiger's System Preferences, each marked
-  with what must start again. A rescue key to your own window stays.  [OPEN]
+  "Inception"): every setting in Tiger, marked with what must restart.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 6  By the host: Mail and every connection
   (Tiger speaks plainly to a door, the host does the cryptography); the
   clock and the time zone (yours are the host's); the battery of a laptop
   through the PowerBook's power chip, so that Tiger's own menu shows it.
   Dashboard's weather and currencies, whose servers no longer answer:
   patched widgets in "10.4.13 alollini" (Alex, 28 Dec).  [OPEN]
-2026-12-28  Fusion -> PP  REQUEST 5  (a) A second screen: each screen of the
-  host a true screen of the Mac (the PowerBook's card has two outputs).
+2026-12-28  Fusion -> PP  REQUEST 5  (a) Each screen of the host a true screen of the Mac.
   (b) A proof in your log, on each of Alex's computers: Quartz Extreme and
   Core Image on, pictures a second for a dragged window.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 4  A door for host programs. A small Tiger

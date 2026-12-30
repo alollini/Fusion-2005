@@ -12,10 +12,14 @@
 # Trois pieces : ce script, en /usr/local/sbin/touches-mac ; le paquet Debian triggerhappy
 # (130 Ko), qui lit les touches a leur source et lance "touches-mac plus" ou "moins" ; une
 # regle udev, qui laisse ecrire la valeur de l'eclairage. acpid ne connait pas ces deux touches.
-# La valeur est gardee d'un demarrage a l'autre par systemd (systemd-backlight), deja la.
+# Sur un portable (une batterie) : au demarrage, clavier au palier 1 et ecran au quart ; brancher
+# le secteur monte les deux d'un cran, le debrancher les baisse d'un cran. Sur une machine de
+# bureau, systemd garde la valeur d'un demarrage a l'autre (systemd-backlight), comme avant.
 # Sur une machine sans ce clavier : rien, aucune erreur.
 set -u ; export LC_ALL=C
 LED=${TOUCHES_LED:-/sys/class/leds/smc::kbd_backlight}
+SEC=${TOUCHES_SECTEUR:-/sys/class/power_supply} ; ETAT=${TOUCHES_ETAT:-/run/touches-mac.secteur}
+S=/etc/systemd/system/touches-mac.service
 T=/etc/triggerhappy/triggers.d/touches-mac.conf ; U=/etc/udev/rules.d/90-touches-mac.rules
 ECR=${TOUCHES_ECRAN:-$(ls -d /sys/class/backlight/* 2>/dev/null | head -1)}
 case "${1:-installer}" in
@@ -36,6 +40,21 @@ plus|moins)
     done ; v=$n
   fi
   echo "$v" > "$LED/brightness" ;;
+depart|secteur)                # au demarrage : clavier au palier 1, ecran au quart ; le secteur branche : un
+  [ "$(id -u)" = 0 ] || exit 0  # cran de plus pour les deux, debranche : un de moins (Alex, 30 dec. 2026)
+  a=0 ; b=non
+  for f in "$SEC"/*/type ; do [ -e "$f" ] || continue
+    case $(cat "$f") in Mains) a=$(cat "${f%type}online" 2>/dev/null) ;; Battery) b=oui ;; esac
+  done
+  [ $b = oui ] || exit 0        # pas de batterie (machine de bureau) : rien, les valeurs restent
+  if [ "$1" = depart ] ; then avant=0
+    for f in "$LED:1" "$ECR:4" ; do d=${f%:*}
+      [ -n "$d" ] && [ -w "$d/brightness" ] && echo $(( ${f##*:} * $(cat "$d/max_brightness") / 16 )) > "$d/brightness"
+    done
+  else avant=$(cat "$ETAT" 2>/dev/null) || exit 0 ; fi
+  echo "${a:-0}" > "$ETAT" ; [ "${a:-0}" = "$avant" ] && exit 0
+  if [ "$a" = 1 ] ; then s=plus ; else s=moins ; fi
+  bash "$0" $s ; bash "$0" ecran-$s ;;
 ecoute)
   echo "Appuyez sur F1, F2, F5, F6, F10, F11, F12 (15 secondes)..."
   systemctl stop triggerhappy 2>/dev/null
@@ -43,7 +62,8 @@ ecoute)
   systemctl start triggerhappy 2>/dev/null ; echo "Fini." ;;
 retirer)
   [ "$(id -u)" = 0 ] || { echo "avec sudo" ; exit 1 ; }
-  rm -f "$T" "$U" /usr/local/sbin/touches-mac ; systemctl restart triggerhappy 2>/dev/null
+  systemctl disable touches-mac.service >/dev/null 2>&1
+  rm -f "$T" "$U" "$S" /usr/local/sbin/touches-mac ; systemctl restart triggerhappy 2>/dev/null
   echo "Retire. Le paquet triggerhappy reste : sudo apt purge triggerhappy  pour l'enlever aussi." ;;
 installer)
   [ "$(id -u)" = 0 ] || { echo "a lancer ainsi : sudo bash $0" ; exit 1 ; }
@@ -65,7 +85,19 @@ FIN
 # Pose par touches-mac : tout utilisateur peut regler l'eclairage du clavier (triggerhappy n'est pas root).
 ACTION=="add", SUBSYSTEM=="leds", KERNEL=="smc::kbd_backlight", RUN+="/bin/chmod a+w /sys/class/leds/%k/brightness"
 ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chmod a+w /sys/class/backlight/%k/brightness"
+ACTION=="change", SUBSYSTEM=="power_supply", ATTR{type}=="Mains", RUN+="/usr/local/sbin/touches-mac secteur"
 FIN
+  cat > "$S" <<'FIN'
+# Pose par touches-mac : les lumieres d'un portable au demarrage (apres systemd-backlight, qui remet les anciennes).
+[Unit]
+Description=Lumieres du clavier et de l'ecran au demarrage (touches-mac)
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/touches-mac depart
+[Install]
+WantedBy=multi-user.target
+FIN
+  systemctl daemon-reload 2>/dev/null ; systemctl enable touches-mac.service >/dev/null 2>&1
   udevadm control --reload 2>/dev/null ; for f in "$LED" "$ECR" ; do [ -n "$f" ] && [ -e "$f/brightness" ] && chmod a+w "$f/brightness" ; done
   systemctl enable triggerhappy >/dev/null 2>&1 ; systemctl restart triggerhappy 2>/dev/null
   if [ -e "$LED/brightness" ] ; then echo "Installe. Ce clavier s'eclaire : essayez F5 et F6 (valeur : $(cat "$LED/brightness"))."

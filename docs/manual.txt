@@ -782,6 +782,19 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  SEEN by Alex, a key f10 on a MacBook Air, Fusion-2005: the
+            shared folder is in Tiger with "Applications Unix" in it,
+            and its applications start. Not right: no icons (he has
+            PNGs ready: Firefox, Terminal, vlc, a Mac for the change of
+            session); a started program fills the screen and answers
+            neither Expose nor Cmd-Tab (the stopgap's limit; REQUEST 4
+            to PP); Firefox opens another profile than under Trinity
+            (ours, cause not known yet).
+            touches-mac, his wish: on a laptop, at each start the
+            keyboard at step 1 and the screen at a quarter; mains
+            plugged, both one step up, unplugged, one down (a udev rule
+            and a unit after systemd-backlight). A desktop keeps its
+            values. "A quarter" is our reading of his "level 2". Lab.
 2026-12-30  touches-mac: the keyboard in ten steps (Alex, after seeing
             sixteen on a MacBook Air). Seen by him: the four light keys
             under Trinity and in Fusion-2005.
