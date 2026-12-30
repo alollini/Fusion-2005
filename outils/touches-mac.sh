@@ -8,6 +8,7 @@
 #   sudo touches-mac ecoute      15 secondes : montre les touches que le systeme recoit
 #   sudo touches-mac retirer     l'enleve
 #
+# Clavier : dix paliers (0 = eteint), serres en bas. Ecran : seize, jamais jusqu'au noir.
 # Trois pieces : ce script, en /usr/local/sbin/touches-mac ; le paquet Debian triggerhappy
 # (130 Ko), qui lit les touches a leur source et lance "touches-mac plus" ou "moins" ; une
 # regle udev, qui laisse ecrire la valeur de l'eclairage. acpid ne connait pas ces deux touches.
@@ -20,12 +21,20 @@ ECR=${TOUCHES_ECRAN:-$(ls -d /sys/class/backlight/* 2>/dev/null | head -1)}
 case "${1:-installer}" in
 ecran-plus|ecran-moins) LED=$ECR ; set -- "${1#ecran-}" ;; esac    # l'ecran : meme calcul, autre fichier
 case "${1:-installer}" in
-plus|moins)                    # seize paliers de 0 au maximum
+plus|moins)
   [ -n "$LED" ] && [ -w "$LED/brightness" ] || exit 0
   m=$(cat "$LED/max_brightness") ; v=$(cat "$LED/brightness") ; p=$(( (m + 8) / 16 )) ; [ "$p" -ge 1 ] || p=1
-  if [ "$1" = plus ] ; then v=$((v + p)) ; else v=$((v - p)) ; fi
-  [ "$v" -lt 0 ] && v=0 ; [ "$v" -gt "$m" ] && v=$m
-  [ "$LED" = "$ECR" ] && [ "$v" -lt "$p" ] && v=$p          # l'ecran ne s'eteint jamais par une touche
+  if [ "$LED" = "$ECR" ] ; then          # l'ecran : seize paliers egaux, jamais eteint par une touche
+    if [ "$1" = plus ] ; then v=$((v + p)) ; else v=$((v - p)) ; fi
+    [ "$v" -lt "$p" ] && v=$p ; [ "$v" -gt "$m" ] && v=$m
+  else                                   # le clavier : dix paliers, serres en bas, ou l'oeil les distingue ;
+    n=$v                                 # en haut ils se confondent (Alex, MacBook Air, 30 dec. 2026)
+    for i in 0 1 2 3 4 5 7 9 11 16 ; do  # en seiziemes du maximum : le premier au-dessus, ou le dernier en dessous
+      x=$((i * m / 16))
+      if [ "$1" = plus ] ; then [ "$x" -gt "$v" ] && { n=$x ; break ; }
+      else [ "$x" -lt "$v" ] && n=$x ; fi
+    done ; v=$n
+  fi
   echo "$v" > "$LED/brightness" ;;
 ecoute)
   echo "Appuyez sur F1, F2, F5, F6, F10, F11, F12 (15 secondes)..."

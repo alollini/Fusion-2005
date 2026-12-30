@@ -472,8 +472,18 @@ The keys of a Mac's keyboard light (Coordination and Alex, 30 Dec). On
   own rule for *kbd_backlight*). No such keyboard: nothing, no error.
   "sudo touches-mac ecoute" shows the keys that arrive, for 15 s.
   Run once on the source, it travels with every clone.
-  Lab: the steps, a machine without the light, the user nobody. NOT
-  tried: a real key pressed. Not done: off when the screen sleeps (the
+  SEEN by Alex, 30 Dec, a MacBook Air started on a key f10: F5 and F6
+  set the keyboard, F1 and F2 the screen, under Trinity and in the
+  session Fusion-2005 (PP full screen). Under Trinity F1 and F2 show
+  Trinity's gauge and he counts 7 steps: Trinity answers them too, the
+  two add up; he finds it right, we leave it. The sound's keys: in
+  Fusion-2005 PP passes them to Tiger, whose volume moves: ours write
+  nothing. Keyboard, his choice: ten steps, 0 1 2 3 4 5 7 9 11 16
+  sixteenths of the maximum (the bright ones cannot be told apart);
+  from any value, the next one above or below. Screen: sixteen equal
+  steps, never to black. Not seen: the ten steps on a real keyboard;
+  the same keys in a session Fusion-1999 (not written yet).
+  Lab: the steps, a machine without the light, the user nobody. Not done: off when the screen sleeps (the
   session knows that, not the system); the screen's and the sound's
   keys in our session: first to know which desktop answers them.
   Nothing is proposed to Q4OS or Trinity without Alex's yes on the text.
@@ -771,6 +781,9 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  touches-mac: the keyboard in ten steps (Alex, after seeing
+            sixteen on a MacBook Air). Seen by him: the four light keys
+            under Trinity and in Fusion-2005.
 2026-12-30  f10, after Alex's sixth trial (f9 on the Mac Pro: "does not
             exist here", the cloner stopped, nothing written). The fault,
             since f8: in vrai(), the pattern "${SRC%/}"/?* never matches
