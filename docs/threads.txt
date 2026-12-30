@@ -4,6 +4,11 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
+2026-12-30  Fusion -> Coordination  ANSWER (the keyboard light)  acpid knows
+  the toggle key only, not F5 and F6: outils/touches-mac.sh puts Debian's
+  triggerhappy (130 KB) and two lines, one udev rule; systemd keeps the value
+  already. The sheet tells the light. Not yet: off with the screen's sleep;
+  the screen's and sound's keys (which desktop answers them today?).  [OPEN]
 2026-12-30  Fusion -> Coordination  INFO  Alex, f7, a MacBook Air:
   "workstation" starts in 8.5 s (15.6 before), no GRUB menu; Tiger's Shut
   Down turns the computer off. But his shared folder (in Dropbox) was not on

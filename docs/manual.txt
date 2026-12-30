@@ -459,6 +459,32 @@ The battery (Alex, 30 Dec: "IMPORTANT"). In Tiger's menu it is PP's work
   then at 5 % (xmessage; again after the mains came and went). Lab: seen
   with a false battery, the keyboard back to PP once closed.
 
+The keys of a Mac's keyboard light (Coordination and Alex, 30 Dec). On
+  the MacBook Airs F5 and F6 did nothing, anywhere. The light itself
+  works: Alex wrote 128 in /sys/class/leds/smc::kbd_backlight/brightness
+  and saw it. In the SYSTEM, not in a desktop: outils/touches-mac.sh.
+  acpid, already there, knows the toggle key only, not these two (its
+  table is in the program). So: Debian's triggerhappy (130 KB, no
+  desktop) reads the keys at their source, under a full-screen program
+  too; two lines call "touches-mac plus" or "moins", sixteen steps from
+  0 to 255; a udev rule lets its user (nobody) write the value. systemd
+  keeps the value from one start to the next (systemd-backlight, its
+  own rule for *kbd_backlight*). No such keyboard: nothing, no error.
+  "sudo touches-mac ecoute" shows the keys that arrive, for 15 s.
+  Run once on the source, it travels with every clone.
+  Lab: the steps, a machine without the light, the user nobody. NOT
+  tried: a real key pressed. Not done: off when the screen sleeps (the
+  session knows that, not the system); the screen's and the sound's
+  keys in our session: first to know which desktop answers them.
+  Nothing is proposed to Q4OS or Trinity without Alex's yes on the text.
+
+Wishes noted, not begun (Alex, 30 Dec). No automatic login on a key: it
+  keeps the keyring shut (Firefox's card autofill); the cloner sets
+  none, and "personnaliser" checks that it is off. A lesser computer
+  uses the Trinity session of the same key. (proposed) A session
+  "Fusion-1999" for them: ShapeShiftShaver and Mac OS 9.0.4 in place of
+  PP and Tiger; the same script, another program.
+
 The mode "famille" (Alex, 30 Dec). NOT WRITTEN: next. An exact clone; at
   its first start, by itself and before the login screen, it asks the
   new user's name and password (the clone's user is renamed), and one
@@ -574,6 +600,8 @@ outils/fiche.sh    a computer's sheet: what it is, its start, its speed.
                    start is longer, Python's "fork" is asked for by name.
                    Beside cloner.sh, it goes on each key as "fiche"; the
                    package has it there
+outils/touches-mac.sh      the keyboard light's keys of a Mac (below);
+                   stands alone, for any Debian on a Mac
 outils/emulation.sh        makes /EMULATION (section 4), by copy
 outils/verif-image.py      words in a disk image, freed space included.
                    By Coordination (29 Dec, SHA-256 a1e99df4...), kept
@@ -740,6 +768,9 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  outils/touches-mac.sh: F5 and F6 light a Mac's keyboard, in
+            the system (triggerhappy; acpid does not know these keys).
+            The sheet tells the light. Lab only. SIGNING_KEY is in.
 2026-12-30  Licence (Alex): GPL version 2 or later, as Ptolemy-Ports;
             LICENSE is its file, copied as it is. A first "Run workflow"
             failed: the secret SIGNING_KEY is not in this repository.

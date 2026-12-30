@@ -1,0 +1,56 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# touches-mac.sh - les touches d'eclairage du clavier d'un Mac (F5, F6) sous Debian, Q4OS...
+# Dans le SYSTEME, pas dans un bureau : elles marchent a la console, sous Trinity, et sous
+# un programme en plein ecran qui tient le clavier. https://github.com/alollini/Fusion-2005
+#
+#   sudo bash touches-mac.sh     l'installe (a refaire sans risque) ; il faut le reseau la 1re fois
+#   sudo touches-mac ecoute      15 secondes : montre les touches que le systeme recoit
+#   sudo touches-mac retirer     l'enleve
+#
+# Trois pieces : ce script, en /usr/local/sbin/touches-mac ; le paquet Debian triggerhappy
+# (130 Ko), qui lit les touches a leur source et lance "touches-mac plus" ou "moins" ; une
+# regle udev, qui laisse ecrire la valeur de l'eclairage. acpid ne connait pas ces deux touches.
+# La valeur est gardee d'un demarrage a l'autre par systemd (systemd-backlight), deja la.
+# Sur une machine sans ce clavier : rien, aucune erreur.
+set -u ; export LC_ALL=C
+LED=${TOUCHES_LED:-/sys/class/leds/smc::kbd_backlight}
+T=/etc/triggerhappy/triggers.d/touches-mac.conf ; U=/etc/udev/rules.d/90-touches-mac.rules
+case "${1:-installer}" in
+plus|moins)                    # seize paliers de 0 au maximum (255)
+  [ -w "$LED/brightness" ] || exit 0
+  m=$(cat "$LED/max_brightness") ; v=$(cat "$LED/brightness") ; p=$(( (m + 8) / 16 )) ; [ "$p" -ge 1 ] || p=1
+  if [ "$1" = plus ] ; then v=$((v + p)) ; else v=$((v - p)) ; fi
+  [ "$v" -lt 0 ] && v=0 ; [ "$v" -gt "$m" ] && v=$m
+  echo "$v" > "$LED/brightness" ;;
+ecoute)
+  echo "Appuyez sur F1, F2, F5, F6, F10, F11, F12 (15 secondes)..."
+  systemctl stop triggerhappy 2>/dev/null
+  timeout 15 thd --dump /dev/input/event* 2>/dev/null | awk '$1=="EV_KEY" && $3==1 {print "  recu : " $2}'
+  systemctl start triggerhappy 2>/dev/null ; echo "Fini." ;;
+retirer)
+  [ "$(id -u)" = 0 ] || { echo "avec sudo" ; exit 1 ; }
+  rm -f "$T" "$U" /usr/local/sbin/touches-mac ; systemctl restart triggerhappy 2>/dev/null
+  echo "Retire. Le paquet triggerhappy reste : sudo apt purge triggerhappy  pour l'enlever aussi." ;;
+installer)
+  [ "$(id -u)" = 0 ] || { echo "a lancer ainsi : sudo bash $0" ; exit 1 ; }
+  command -v thd >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends triggerhappy ||
+    { echo "!!! paquet triggerhappy non installe (reseau ?). Rien n'est change." ; exit 1 ; }
+  install -m 755 "$0" /usr/local/sbin/touches-mac || exit 1
+  mkdir -p "${T%/*}" && cat > "$T" <<'FIN'
+# Pose par touches-mac : l'eclairage du clavier d'un Mac. 1 : appui ; 2 : touche tenue.
+KEY_KBDILLUMUP    1  /usr/local/sbin/touches-mac plus
+KEY_KBDILLUMUP    2  /usr/local/sbin/touches-mac plus
+KEY_KBDILLUMDOWN  1  /usr/local/sbin/touches-mac moins
+KEY_KBDILLUMDOWN  2  /usr/local/sbin/touches-mac moins
+FIN
+  mkdir -p "${U%/*}" && cat > "$U" <<'FIN'
+# Pose par touches-mac : tout utilisateur peut regler l'eclairage du clavier (triggerhappy n'est pas root).
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="smc::kbd_backlight", RUN+="/bin/chmod a+w /sys/class/leds/%k/brightness"
+FIN
+  udevadm control --reload 2>/dev/null ; [ -e "$LED/brightness" ] && chmod a+w "$LED/brightness"
+  systemctl enable triggerhappy >/dev/null 2>&1 ; systemctl restart triggerhappy 2>/dev/null
+  if [ -e "$LED/brightness" ] ; then echo "Installe. Ce clavier s'eclaire : essayez F5 et F6 (valeur : $(cat "$LED/brightness"))."
+  else echo "Installe. Cette machine n'a pas de clavier eclaire : rien ne change ici ; ses clones l'auront." ; fi ;;
+*) echo "usage : sudo bash touches-mac.sh | sudo touches-mac ecoute | sudo touches-mac retirer" ; exit 1 ;;
+esac

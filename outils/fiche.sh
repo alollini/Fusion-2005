@@ -15,7 +15,7 @@ F="$HOME/fiche-$NOM-$(date +%m%d%H%M).txt"
 ROOT=0 ; if sudo -v 2>/dev/null ; then ROOT=1 ; else echo "(sans mot de passe : pas de mesure du disque)" ; fi
 lis() { cat "$1" 2>/dev/null | head -1 ; }
 {
-echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f8"
+echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f9"
 echo
 echo "== MACHINE"
 echo "modele      : $(lis /sys/class/dmi/id/product_name)   carte : $(lis /sys/class/dmi/id/board_name)"
@@ -30,6 +30,8 @@ command -v glxinfo >/dev/null && echo "OpenGL      : $(glxinfo -B 2>/dev/null | 
 echo "ecran       : $(xrandr 2>/dev/null | awk '/ connected/{print $0}' | head -1 | sed 's/(normal[^)]*) //' | cut -c1-110)"
 echo "Wi-Fi       : $(lspci 2>/dev/null | sed -n 's/.*Network controller: //p' | head -1)"
 echo "clavier     : $(lsusb 2>/dev/null | grep -i 'apple.*keyboard' | head -1 | sed 's/.*ID //')"
+K=/sys/class/leds/smc::kbd_backlight
+echo "eclairage   : $( [ -e $K/brightness ] && echo "clavier eclaire, $(lis $K/brightness) sur $(lis $K/max_brightness) ; touches F5 F6 : $( [ -x /usr/local/sbin/touches-mac ] && echo posees || echo "pas posees (touches-mac)" )" || echo "pas de clavier eclaire" )"
 echo "noyau       : $(uname -r)   racine : $(findmnt -no SOURCE,FSTYPE,OPTIONS / | cut -c1-110)"
 echo
 echo "== BATTERIE"
