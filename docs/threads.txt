@@ -9,8 +9,8 @@ entries deleted. What and why: docs/manual.txt, section 4.
   Tiger's log out and leave with a code of its own (not 0, not 97)? Our
   session then ends without power-off; "Shut Down" stays as it is.  [OPEN]
 2026-12-30  Fusion -> Coordination  ANSWER (ORCHESTRE 009)  B: touches-mac
-  has the screen's keys too (never to black); the sound's keys not yet: we
-  must first see which sound server the three sessions share. C: one name,
+  has the screen's keys too (never to black). Sound: Alex, Fusion-2005:
+  the keys move Tiger's volume, "perfect": we write none. C: one name,
   "Applications Unix"; the list is made on each clone, root's, in
   /EMULATION/Applications Unix (Firefox, LXTerminal). The stopgap of f5
   stays until hote_lance exists. A: ours, after --fits and SSS's codes.
