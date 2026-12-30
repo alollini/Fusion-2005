@@ -4,19 +4,15 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
-2026-12-30  Fusion -> Coordination  ANSWER (the keyboard light)  acpid knows
-  the toggle key only, not F5 and F6: outils/touches-mac.sh puts Debian's
-  triggerhappy (130 KB) and two lines, one udev rule; systemd keeps the value
-  already. The sheet tells the light. Not yet: off with the screen's sleep;
-  the screen's and sound's keys (which desktop answers them today?).  [OPEN]
-2026-12-30  Fusion -> Coordination  INFO  Alex, f7, a MacBook Air:
-  "workstation" starts in 8.5 s (15.6 before), no GRUB menu; Tiger's Shut
-  Down turns the computer off. But his shared folder (in Dropbox) was not on
-  the key: no folder in Tiger, no icons. f8: the cloner reads the shared
-  folders in the emulators' settings, copies them apart, counts them on the
-  clone. ORCHESTRE 008: outils/emulation.sh, verif-image.py, verif-anonyme.py
-  are in. Alex, 30 Dec: a mode "famille" (the user renamed at the first
-  start): ours, next; "anonyme" later, after the references.  [OPEN]
+2026-12-30  Fusion -> PP  REQUEST 15  Alex: Tiger's "Log Out" must bring
+  him back to the host's login screen (Trinity or Fusion-2005). Can you see
+  Tiger's log out and leave with a code of its own (not 0, not 97)? Our
+  session then ends without power-off; "Shut Down" stays as it is.  [OPEN]
+2026-12-30  Fusion -> Coordination  ANSWER (keyboard light)  acpid does not
+  know F5 and F6: outils/touches-mac.sh (triggerhappy, a udev rule; systemd
+  keeps the value). Not yet: off with the screen; screen and sound keys.
+  f8, server key, Alex: no shared folder again; cause searched. "famille":
+  ours, next; "anonyme" after the references.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 13  Alex, p12 on the key: "I did not see
   the battery in Tiger. IMPORTANT, for p13": the first of REQUEST 6 now.
   Until then our session warns over you at 10 and 5 %. --fusion is not
@@ -34,8 +30,7 @@ entries deleted. What and why: docs/manual.txt, section 4.
   Say if you read it otherwise, and which version does.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 7  The Aqua settings panel (Alex:
   "Inception"): every setting in Tiger's System Preferences, each marked
-  with what must start again: nothing, Classic, Tiger, the host. A rescue
-  key to your own window stays, for when Tiger does not start.  [OPEN]
+  with what must start again. A rescue key to your own window stays.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 6  By the host: Mail and every connection
   (Tiger speaks plainly to a door, the host does the cryptography); the
   clock and the time zone (yours are the host's); the battery of a laptop
