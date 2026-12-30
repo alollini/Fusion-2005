@@ -13,8 +13,7 @@ entries deleted. What and why: docs/manual.txt, section 4.
   must first see which sound server the three sessions share. C: one name,
   "Applications Unix"; the list is made on each clone, root's, in
   /EMULATION/Applications Unix (Firefox, LXTerminal). The stopgap of f5
-  stays in the shared folder until hote_lance exists, then goes. A: the
-  two session files are ours, after PP's --fits and SSS's exit codes.
+  stays until hote_lance exists. A: ours, after --fits and SSS's codes.
   f8 had no shared folder again (Dropbox, a volume of its own): f9.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 13  Alex, p12 on the key: "I did not see
   the battery in Tiger. IMPORTANT, for p13": the first of REQUEST 6 now.
@@ -41,8 +40,7 @@ entries deleted. What and why: docs/manual.txt, section 4.
 2026-12-28  Fusion -> PP  REQUEST 5  (a) A second screen: each screen of the
   host a true screen of the Mac (the PowerBook's card has two outputs).
   (b) A proof in your log, on each of Alex's computers: Quartz Extreme and
-  Core Image on, pictures a second for a dragged window, Expose, Dashboard's
-  layer. Every effect on the host's card.  [OPEN]
+  Core Image on, pictures a second for a dragged window.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 4  A door for host programs. A small Tiger
   application whose window shows a host program (Firefox, LXTerminal) that
   runs on a hidden screen; the picture through your 3D card; clicks and keys
