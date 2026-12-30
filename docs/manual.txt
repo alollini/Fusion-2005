@@ -771,6 +771,16 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2026-12-30  f10, after Alex's sixth trial (f9 on the Mac Pro: "does not
+            exist here", the cloner stopped, nothing written). The fault,
+            since f8: in vrai(), the pattern "${SRC%/}"/?* never matches
+            when the source is "/" (bash, an empty quoted piece before
+            the glob). So no folder was ever kept on a real system; the
+            lab always had its source elsewhere. Our guess of f9 (a
+            volume of its own) was wrong; its rule and its question
+            stay. TRAP for the lab: every trial of the cloner is run
+            once with "/" as the source, up to the summary (done now:
+            the line "Garde" is there; the copy apart, by hand, from /).
 2026-12-30  ORCHESTRE 009, our part. B: touches-mac takes the screen's
             keys too (F1, F2; never to black). The sound's keys: not
             written, the sound server of the three sessions is not known

@@ -17,7 +17,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f9
+VERSION=f10
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; VIDE="" ; PHOTO=
@@ -145,9 +145,9 @@ partages() {                   # "emulateur|dossier" : les dossiers partages (li
   done
 }
 vrai() {                       # vrai DOSSIER -> son vrai chemin sur la source (liens suivis) ; rien s'il n'existe pas
-  local r
-  r=$(realpath -e -- "${SRC%/}$1" 2>/dev/null) && [ -d "$r" ] || return 1
-  case "$r" in "${SRC%/}"/?*) printf '%s\n' "${r#"${SRC%/}"}" ;; *) return 1 ;; esac
+  local r p=${SRC%/}             # p : bash ne reconnait pas "${SRC%/}"/?* quand la source est "/" (f8, f9 :
+  r=$(realpath -e -- "$p$1" 2>/dev/null) && [ -d "$r" ] || return 1     # aucun dossier garde sur un vrai systeme)
+  case "$r" in "$p"/?*) printf '%s\n' "${r#"$p"}" ;; *) return 1 ;; esac
 }
 CAND=() ; QUI=()               # les dossiers a faire voyager, et qui le demande
 ajoute() {                     # ajoute DOSSIER QUI
@@ -247,7 +247,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f9, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f10, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
@@ -255,7 +255,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f9 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f10 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main

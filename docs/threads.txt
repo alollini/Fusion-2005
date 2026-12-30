@@ -14,7 +14,7 @@ entries deleted. What and why: docs/manual.txt, section 4.
   "Applications Unix"; the list is made on each clone, root's, in
   /EMULATION/Applications Unix (Firefox, LXTerminal). The stopgap of f5
   stays until hote_lance exists. A: ours, after --fits and SSS's codes.
-  f8 had no shared folder again (Dropbox, a volume of its own): f9.  [OPEN]
+  f8, f9 kept no folder when the source is "/" (our fault): f10.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 13  Alex, p12 on the key: "I did not see
   the battery in Tiger. IMPORTANT, for p13": the first of REQUEST 6 now.
   Until then our session warns over you at 10 and 5 %. --fusion is not
