@@ -854,6 +854,11 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2027-01-01  f13, before its release: the head of cloner.sh still said "f8"
+            (since f8; Alex opened the installed command and took it for
+            an old one). The version is in one line now, the summary
+            says when the command "cloner" is older than the script, and
+            the workflow refuses a file that says another version.
 2027-01-01  f13. Seen by Alex with f12, MacBook Air: the icon of a key in
             the Mac's start-up menu (the general one: his icones.txz was
             not taken, probably not beside the script); "unmount force"

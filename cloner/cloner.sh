@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# cloner.sh (Fusion-2005 f8) - clone ce systeme Q4OS vers une cle USB ou un disque.
+# cloner.sh (Fusion-2005 ; sa version : la ligne VERSION=, plus bas) - clone ce systeme Q4OS vers une cle USB ou un disque.
 # Issu du VQ9 revision 2 de "linux save old macs". https://github.com/alollini/Fusion-2005
 #   Premiere fois :  sudo bash cloner.sh     Ensuite :  sudo cloner
 # Au premier lancement il s'installe lui-meme (commande, icone, personnaliser.sh),
@@ -1069,6 +1069,8 @@ if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle
   p=$(paquets_manquants "${SRC%/}")
   [ -n "$p" ] && echo "          A installer ici, par apt (moins de 400 Ko) : $p"
 fi
+p=$(sed -n 's/^VERSION=\(f[0-9]*\).*/\1/p' "${SRC%/}/usr/local/sbin/cloner" 2>/dev/null | head -1)
+[ "$p" = "$VERSION" ] || echo " Commande \"cloner\" et icone du bureau : ${p:-absentes} ici ; $VERSION des que le mot est tape."
 if [ -n "$ICONES" ] ; then echo " Icones : $ICONES"
 elif [ -e "${SRC%/}$D_ICONES/pose" ] ; then echo " Icones : les votres, deja installees ici"
 else echo " Icones : dessins generaux (pas de icones.txz trouve)" ; fi

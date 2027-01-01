@@ -41,6 +41,14 @@ jobs:
             bash -n "$f" || { echo "FAUTE: bash -n $f"; faute=1; }
             shellcheck -S warning "$f" || { echo "FAUTE: shellcheck $f"; faute=1; }
           done < <(find . -path ./.git -prune -o -name '*.sh' -print0)
+          # one version, said everywhere the same (Alex, 1 Jan 2027: a header had kept "f8")
+          v=$(sed -n 1p version.txt)
+          for p in "cloner/cloner.sh:^VERSION=$v\b" "cloner/cloner.sh:fusion-2005-session $v " "cloner/cloner.sh:fusion-1999-session $v " \
+                   "cloner/cloner.sh:^# fusion-2005-session ($v," "cloner/cloner.sh:^# fusion-1999-session ($v," \
+                   "cloner/LISEZMOI.txt:^CLONER (Fusion-2005 $v)" "outils/fiche.sh:de Fusion-2005 $v\"" "README.md:, $v:"; do
+            grep -q -- "${p#*:}" "${p%%:*}" || { echo "FAUTE: ${p%%:*} does not say $v (${p#*:})"; faute=1; }
+          done
+          [ -f "docs/release-notes/$v.md" ] || { echo "FAUTE: no release notes for $v"; faute=1; }
           exit $faute
 
       - name: Package (the cloner folder, with fiche.sh beside the script, and the tools)
