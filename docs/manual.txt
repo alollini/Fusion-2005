@@ -634,6 +634,29 @@ Alex's icons (1 Jan 2027). His pictures (Firefox, a terminal, a Mac, two
   Lab: the files read back; NOT seen in Tiger nor on a Mac. The folder's
   own icon stays with classic-mac-tools.
 
+A place for Linux beside macOS (Alex, 1 Jan 2027): cloner/preparer-mac.sh,
+  run under macOS. Facts: Disk Utility failed on a Mac mini 2012
+  (Catalina: the APFS partition kept the type FFFFFFFF, no start; mended
+  from Internet Recovery by gpt, same start and size, APFS's type) and on
+  a MacBook Air (Monterey: macOS reduced, LINUX held by Spotlight,
+  -69888). "diskutil apfs resizeContainer ... FAT32 LINUX 0" went well
+  the one time it was used, on the mini. One success proves little: the
+  checks before and after are the worth of the script, not the Terminal.
+  Ours, added to Alex's list: a T2 chip and FileVault at work are refused;
+  anything but EFI, macOS and LINUX is refused; free space already there
+  too; the snapshots have a OUI of their own (they decide the smallest
+  size, so they come before the last OUI); com.apple.os.update is never
+  touched, and when it forbids any reduction the script says so; Ctrl-C
+  and a closed window do not cut the reduction. NO RESTART is said for:
+  type FFFFFFFF, macOS no more Apple_APFS, no EFI, a container larger
+  than its partition, a size that is not the one asked for.
+  Lab: bash 3.2.57 (macOS's own version) and false tools, 33 cases, each
+  refusal, each bad end, a cut. The false tools copy outputs found
+  published (limits, "apfs list -plist"). NOT TRIED on any Mac: the
+  script whole; "diskutil verifyVolume" given a partition; the exact
+  words of tmutil, pmset and fdesetup on each system; writing on LINUX
+  (macOS may ask leave for the Terminal).
+
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
   Tiger disk, Firefox with its passwords, the Wi-Fi connections, the
@@ -831,6 +854,8 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2027-01-01  cloner/preparer-mac.sh and the page "beside macOS" rewritten:
+            no more Disk Utility. Lab only, no Mac yet.
 2027-01-01  f12: the note "running" and the question before a key that a
             sleeping computer may hold is rewritten; Alex's own icons
             (icones.txz, private).

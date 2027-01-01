@@ -47,14 +47,73 @@ UTILISER
   Tant que le mot n'est pas tape, rien n'est modifie. Le disque sur lequel
   le systeme tourne n'est jamais propose.
 
-INSTALLER A COTE DE macOS (Mojave, Catalina) - une preparation, sous macOS
-  Utilitaire de disque > Presentation > Afficher tous les appareils.
-  Choisir le disque (la ligne du haut) > Partitionner > bouton +
-  > Ajouter une partition.  Nom : LINUX   Format : MS-DOS (FAT)
-  Taille : 40 Go au moins.  Appliquer.
-  Puis demarrer sur la cle, lancer Cloner, choix C. Le script ne touche
-  qu'a la partition nommee LINUX ; macOS et sa partition EFI sont gardes.
-  Windows (Boot Camp) : non prevu, le choix C est alors refuse.
+INSTALLER A COTE DE macOS (Mac Intel, de Mojave a Monterey)
+  Il faut une partition FAT nommee LINUX. Pas par Utilitaire de disque :
+  deux echecs sur deux chez Alex, dont un Mac qui ne demarrait plus.
+  Avant tout : sauvegarder ce qui n'existe pas ailleurs, et brancher le
+  secteur.
+
+  AVEC LE SCRIPT. Copier preparer-mac.sh sur ce Mac (dossier
+  Telechargements), ouvrir Terminal, puis :
+    sudo bash ~/Downloads/preparer-mac.sh
+  Il trouve le disque, refuse ce qui n'est pas prevu et dit pourquoi,
+  propose une taille, et ne reduit rien avant le mot OUI. A la fin il dit
+  "Vous pouvez redemarrer", ou "NE REDEMARREZ PAS" et quoi envoyer.
+  Ensuite : redemarrer sur macOS pour voir qu'il va bien, puis sur la
+  cle ; Cloner, choix C. Le cloner ne touche qu'a la partition LINUX ;
+  macOS et la partition EFI sont gardes.
+  Non prevus, et refuses : Windows (Boot Camp), un Linux deja la, Fusion
+  Drive, puce T2 ou Apple, demarrage d'un disque externe.
+
+  A LA MAIN, les memes etapes (disk0s2 est un exemple : lire le votre)
+    diskutil list internal
+      La ligne "Physical Store" donne la partition de macOS. S'arreter si
+      une ligne dit FFFFFFFF, Windows, ou s'il y a deja autre chose.
+    diskutil verifyVolume disk0s2
+      S'arreter a la moindre erreur.
+    tmutil listlocalsnapshots /
+    sudo tmutil deletelocalsnapshots 2026-12-30-101112
+      Les copies de passage de Time Machine empechent de reduire ; une
+      commande par date. Laisser celles nommees com.apple.os.update.
+    diskutil apfs resizeContainer disk0s2 limits
+      "Recommended minimum" : ne pas descendre en dessous.
+    sudo gpt -r show disk0
+      A photographier. Si macOS le refuse, photographier diskutil list.
+    sudo diskutil apfs resizeContainer disk0s2 124g FAT32 LINUX 0
+      macOS garde 124 Go, LINUX prend le reste (40 Go au moins, mieux :
+      60). Ne rien interrompre.
+    diskutil list internal
+      Avant de redemarrer : la partition de macOS est toujours Apple_APFS,
+      a la bonne taille, et aucune ligne ne dit FFFFFFFF. Sinon, NE PAS
+      REDEMARRER : tant que le Mac tourne, cela se repare.
+    Si macOS est bon mais LINUX ratee (erreur -69888, Spotlight l'occupe),
+    la reformater seule. Ici disk0s3 : verifier que ce n'est PAS celle de
+    macOS.
+      sudo diskutil unmount force disk0s3
+      sudo diskutil eraseVolume FAT32 LINUX disk0s3
+
+SI LE MAC NE DEMARRE PLUS
+  Les donnees sont souvent intactes : ne rien effacer, ne rien
+  initialiser, meme si un message le propose.
+  1. Cable Ethernet si possible. Allumer en tenant Cmd+R ; sinon
+     Alt+Cmd+R (recuperation par Internet, plus recente).
+  2. Utilitaires > Terminal :  diskutil list
+     Si "diskutil apfs list" repond que la commande est inconnue, cette
+     recuperation est trop ancienne pour voir macOS : eteindre, et
+     reprendre avec Alt+Cmd+R.
+  3. La partition de macOS a le type FFFFFFFF : la reduction a ete coupee
+     et seule son etiquette est fausse. Photographier, et demander de
+     l'aide avant d'ecrire quoi que ce soit :
+       gpt -r show disk0
+     La reparation recree la MEME entree : meme numero, meme debut, meme
+     taille, seul le type change. Les nombres se lisent sur cette
+     machine, a cet instant, jamais dans un exemple :
+       diskutil unmountDisk force disk0
+       gpt remove -i NUMERO disk0
+       gpt add -i NUMERO -b DEBUT -s TAILLE -t TYPE disk0
+     TYPE (APFS) : 7C3457EF-0000-11AA-AA11-00306543ECAC
+     Puis gpt -r show disk0 : debut et taille doivent etre ceux de la
+     photo. Un seul chiffre faux, et macOS ne se lit plus.
 
 SUR UN CLONE INSTALLE
   Ne pas ouvrir de session : console texte (Ctrl+Alt+F2), root, puis
