@@ -43,7 +43,7 @@ jobs:
           done < <(find . -path ./.git -prune -o -name '*.sh' -print0)
           exit $faute
 
-      - name: Package (the cloner folder, with fiche.sh beside the script)
+      - name: Package (the cloner folder, with fiche.sh beside the script, and the tools)
         run: |
           set -euo pipefail
           v=$(sed -n 1p version.txt)
@@ -51,7 +51,8 @@ jobs:
           echo "$v" > publication/etiquette.txt
           if [ -d cloner ]; then
             mkdir paquet && cp -r cloner paquet/ && cp outils/fiche.sh paquet/cloner/
-            (cd paquet && zip -qr "../publication/Fusion-2005-$v.zip" cloner)
+            mkdir paquet/outils && cp outils/{touches-mac.sh,emulation.sh,demarrage-mac.py} LICENSE paquet/outils/
+            (cd paquet && zip -qr "../publication/Fusion-2005-$v.zip" cloner outils)
             (cd publication && sha256sum "Fusion-2005-$v.zip" | tee "Fusion-2005-$v.zip.sha256")
           else
             echo "No cloner folder yet: nothing to package."

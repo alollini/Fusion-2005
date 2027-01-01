@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f12) - le clonage en un seul script
+CLONER (Fusion-2005 f13) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -115,10 +115,27 @@ SI LE MAC NE DEMARRE PLUS
      Puis gpt -r show disk0 : debut et taille doivent etre ceux de la
      photo. Un seul chiffre faux, et macOS ne se lit plus.
 
-SUR UN CLONE INSTALLE
-  Ne pas ouvrir de session : console texte (Ctrl+Alt+F2), root, puis
-  /root/personnaliser.sh  (nom de la machine, utilisateur, mot de passe,
-  poste ou serveur).
+DONNER LE CLONE A QUELQU'UN : nom de la machine, utilisateur, mot de passe
+  Une seule fois, au premier demarrage du clone, AVANT d'ouvrir une
+  session :
+  1. A l'ecran de connexion, ne pas se connecter. Passer en console :
+       clavier de Mac :  Fn + Ctrl + Alt + F2
+       clavier de PC  :  Ctrl + Alt + F2
+  2. login : root     puis le mot de passe de root (rien ne s'affiche
+     pendant qu'on le tape, c'est normal).
+  3. Taper :  /root/personnaliser.sh
+     Il demande le nom de la machine, le nom de l'utilisateur, son nom
+     complet, le role (p : poste, s : serveur) ; on confirme par "o" ;
+     puis le nouveau mot de passe, deux fois. Ce mot de passe ouvrira la
+     session et le trousseau.
+  4. Lire le CONTROLE qu'il affiche, puis taper :  reboot
+  Entree garde l'ancien nom d'utilisateur. Le dossier personnel suit le
+  nouveau nom, et les reglages qui le citent sont corriges.
+  Root n'a pas de mot de passe ? Ouvrir une session, dans un terminal :
+    sudo passwd root
+  puis redemarrer et reprendre en 1.
+  Attention : mettre ensuite ce clone a jour (choix M) remet le nom,
+  l'utilisateur et le mot de passe de la source. Recommencer alors.
 
 LE MODE (pour une cle, clone poste)
   e  exact : la copie conforme. C'est la reponse par defaut.
@@ -144,6 +161,10 @@ CE QUI NE VOYAGE JAMAIS
   L'historique de Ptolemy-Ports (le dossier "NOM history" a cote du
   disque Mac) : ce sont des clones btrfs, qu'une copie referait en entier.
   Le disque Mac lui-meme voyage, s'il n'est pas dans un dossier exclu.
+  Avec fusion=oui, les disques et la ROM que nomment les reglages de
+  ShapeShiftShaver et de Basilisk II voyagent TOUJOURS, meme dans un
+  dossier exclu ou nommes par une ligne exclure= (lignes "Mac OS" du
+  recapitulatif). Pour qu'un disque reste : l'oter des reglages.
 
 LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Une ligne de plus dans le menu des sessions de l'ecran de connexion.
@@ -230,6 +251,8 @@ UN ORDINATEUR QUI DORT AVEC SA CLE
   cle n'a pas ete eteinte proprement.
 
 VOS ICONES (facultatif)
-  Un fichier icones.txz a cote de cloner.sh : les icones de Firefox, du
-  Terminal et de "Changer de session" dans Tiger, et l'image de la cle au
-  demarrage d'un Mac. Pour le fabriquer : outils/demarrage-mac.py.
+  Un fichier icones.txz a cote de cloner.sh ou dans Telechargements : les
+  icones de Firefox, du Terminal et de "Changer de session" dans Tiger,
+  et l'image de la cle (64 Go, ou 128) au demarrage d'un Mac. Le
+  recapitulatif dit lequel est pris. Sans lui : des dessins generaux.
+  Pour le fabriquer : outils/demarrage-mac.py.

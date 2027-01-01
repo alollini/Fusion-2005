@@ -17,7 +17,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f12
+VERSION=f13
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; VIDE="" ; PHOTO=
@@ -102,6 +102,23 @@ disques_pp() {                 # les disques Mac des reglages de Ptolemy-Ports, 
       done
   done
 }
+disques_9() {                  # "emulateur|fichier" : disques Mac et ROM que nomment les reglages de SSS et Basilisk II
+  local f d e
+  for f in "${SRC%/}"/home/*/.config{,tde}/{ShapeShiftShaver,BasiliskII}/prefs \
+           "${SRC%/}"/home/*/.{shapeshiftshaver,basilisk_ii}_prefs \
+           "${SRC%/}"/home/*/.local/share/{ShapeShiftShaver,BasiliskII-SSS}/prefs \
+           "${SRC%/}"/EMULATION/{ShapeShiftShaver,Basilisk}/prefs ; do
+    [ -f "$f" ] || continue
+    case "$f" in *[Bb]asilisk*) e="Basilisk II" ;; *) e=ShapeShiftShaver ;; esac
+    # le premier "disk" est celui du demarrage ; "*" devant : lecture seule
+    tr -d '\r' < "$f" | awk '/^disk /{ print ($0 ~ /^disk [*]?\/dev\// || n++) ? $0 : "D" $0 } /^rom /' |
+      sed -E 's/^(D?)(disk|rom) [*]?/\1|/' | while IFS='|' read -r n d ; do
+      case "$d" in ""|/dev/*) continue ;; /*) ;;
+        *) case "$f" in */.local/share/*|*/EMULATION/*) d=${f%/prefs}/$d ; d=${d#"${SRC%/}"} ;; *) continue ;; esac ;; esac
+      printf '%s|%s\n' "$e${n:+, demarrage}" "$d"
+    done
+  done | sort -u
+}
 historique_de() {              # /x/Tiger.sparsebundle -> /x/Tiger history (ports/history.c de PP)
   case "${1##*/}" in *.*) echo "${1%.*} history" ;; *) echo "$1 history" ;; esac
 }
@@ -175,7 +192,7 @@ installe() {                   # s'installe dans la source, AVANT la photo
   fi
   if [ -n "$ICONES" ] ; then                     # les icones de l'utilisateur : elles voyagent aussi
     mkdir -p "$b$D_ICONES" && tar -xJf "$ICONES" -C "$b$D_ICONES" --no-same-owner --wildcards '*.icns' &&
-      touch "$b$D_ICONES/pose" || echo "(note : $ICONES illisible, icones non posees)"
+      case "$ICONES" in */dessins.txz) ;; *) touch "$b$D_ICONES/pose" ;; esac || echo "(note : $ICONES illisible, icones non posees)"
   fi
   [ "$FUSION" = oui ] && session_fusion "$b"
   cat > "$b/usr/share/applications/cloner.desktop" <<'FIN'
@@ -253,7 +270,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f12, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f13, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
@@ -261,7 +278,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f12 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f13 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -390,7 +407,7 @@ echo "fin $(date '+%F %T')"
 FIN_SESSION
   cat > "$1/usr/local/bin/fusion-1999-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-1999-session (f12, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
+# fusion-1999-session (f13, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
 # ShapeShiftShaver (SSS, r94 ou plus) et Mac OS 9 seuls a l'ecran, sans bureau ni gestionnaire de
 # fenetres. Tout le clavier est au Mac ; les touches des lumieres sont au systeme (touches-mac).
 #   Eteindre dans Mac OS   : l'ordinateur s'eteint (SSS rend 0, et seulement dans ce cas).
@@ -399,7 +416,7 @@ FIN_SESSION
 #   Ctrl+Alt+virgule       : les reglages de SSS.
 # Ce qui s'est passe : ~/.fusion-1999-session.log
 exec > "$HOME/.fusion-1999-session.log" 2>&1
-echo "fusion-1999-session f12 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-1999-session f13 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 dit() {                        # le dire a l'ecran, puis rendre la main
   echo "$1"
   if command -v xmessage >/dev/null 2>&1 ; then xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion."
@@ -410,6 +427,11 @@ xsetroot -solid black 2>/dev/null
 [ -x "$S" ] || { dit "ShapeShiftShaver n'est pas installe pour cet utilisateur : $S." ; exit ; }
 # Les reglages de la session Trinity (Q4OS les met dans ~/.configtde), s'il y en a.
 [ -f "$X/ShapeShiftShaver/prefs" ] && export XDG_CONFIG_HOME="$X"
+# Le premier disque de ses reglages est celui du demarrage : absent, le dire plutot qu'un "?".
+for R in "$HOME/.local/share/ShapeShiftShaver/prefs" "$HOME/.shapeshiftshaver_prefs" \
+         "${XDG_CONFIG_HOME:-$HOME/.config}/ShapeShiftShaver/prefs" ; do [ -f "$R" ] && break ; done
+D=$(sed -n 's/^disk \*\{0,1\}//p' "$R" 2>/dev/null | head -1) ; echo "reglages : $R ; disque : $D"
+case "$D" in /*) [ -e "$D" ] || { dit "Le disque Mac OS 9 manque : $D. A regler dans une session Trinity." ; exit ; } ;; esac
 "$S" --fusion ; C=$?
 echo "$(date +%T) ShapeShiftShaver a rendu $C"
 if [ $C = 0 ] ; then
@@ -704,7 +726,7 @@ perso() { cat <<'FIN_PERSO'
 # personnaliser.sh - donne a un clone Q4OS son nom, son utilisateur, son mot
 # de passe et son role (poste ou serveur). Projet "linux save old macs".
 #
-# A lancer UNE fois, sur le clone, en root, en console texte (Ctrl+Alt+F3),
+# A lancer UNE fois, sur le clone, en root, en console texte (Fn+Ctrl+Alt+F2 sur un Mac),
 # AVANT toute connexion graphique :      bash /root/personnaliser.sh
 # L'utilisateur d'origine est celui de /etc/cloner.conf (utilisateur=), sinon
 # le premier compte (numero 1000) ; un autre nom : bash personnaliser.sh nom
@@ -827,7 +849,11 @@ MOI=$(readlink -f "$0") ; CONF=${SRC%/}/etc/cloner.conf
 CONF_NEUF=$(plus_recent "$CONF" "${MOI%/*}"/cloner*.conf)
 [ -n "$CONF_NEUF" ] && CONF=$CONF_NEUF
 FICHE_NEUVE=$(plus_recent "${SRC%/}/usr/local/bin/fiche" "${MOI%/*}"/fiche*.sh)
-ICONES=$(plus_recent "${SRC%/}$D_ICONES/pose" "${MOI%/*}"/icones*.txz)
+# Vos icones (icones.txz) : a cote du script, un dossier plus haut, ou dans vos telechargements.
+# Sans elles, celles du depot (dessins.txz), qui ne remplacent jamais les votres.
+ICONES=$(plus_recent "${SRC%/}$D_ICONES/pose" "${MOI%/*}"/icones*.txz "${MOI%/*}"/../icones*.txz \
+  "${SRC%/}"/home/*/{T*chargements,Downloads,Bureau,Desktop}/icones*.txz)
+[ -n "$ICONES" ] || [ -e "${SRC%/}$D_ICONES/pose" ] || [ ! -f "${MOI%/*}/dessins.txz" ] || ICONES=${MOI%/*}/dessins.txz
 if [ -n "$FICHE_NEUVE" ] ; then                  # bien la notre, et entiere
   { grep -q '^# fiche\.sh - ' "$FICHE_NEUVE" && bash -n "$FICHE_NEUVE" 2>/dev/null ; } || FICHE_NEUVE=""
 fi
@@ -931,7 +957,9 @@ printf '%s\n' "${TOUS[@]}" > "$EXC"
 # nomment les reglages des emulateurs (sans eux, pas de dossier partage dans le Mac).
 for d in "${GARDER[@]}" ; do ajoute "$d" cloner.conf ; done
 while IFS='|' read -r e d ; do ajoute "$d" "dossier partage de $e" ; done < <(partages)
-cat "$TIG" > "$LST" ; [ ${#CAND[@]} -gt 0 ] && printf '%s\n' "${CAND[@]}" >> "$LST"
+NEUF=() ; while IFS= read -r d ; do NEUF+=("$d") ; done < <([ "$FUSION" = oui ] && disques_9)
+cat "$TIG" > "$LST" ; [ ${#NEUF[@]} -gt 0 ] && printf '%s\n' "${NEUF[@]#*|}" >> "$LST"
+[ ${#CAND[@]} -gt 0 ] && printf '%s\n' "${CAND[@]}" >> "$LST"
 
 # --- 4. Mesure, AVANT toute ecriture (pour M aussi) --------------------------
 titre "Mesure de ce qu'il faut copier (rien n'est modifie ; une minute ou deux)"
@@ -990,6 +1018,26 @@ while IFS= read -r d ; do
   fi
   TIGRE+=("          Son historique (Ptolemy-Ports) n'est jamais copie.")
 done < "$TIG"
+# Les disques et ROM de SSS et de Basilisk II (Alex, f12 : Fusion-1999 sans disque). Nommes par
+# les reglages, ils voyagent, meme dans un dossier exclu ou par une ligne exclure= ; on le dit.
+FICH=() ; L9=() ; MANQUE=""
+for x in "${NEUF[@]}" ; do
+  e=${x%%|*} ; d=${x#*|} ; v=$(realpath -e -- "${SRC%/}$d" 2>/dev/null) ; r=${SRC%/} ; v=${v#"$r"}
+  if [ -z "$v" ] || [ ! -e "$r$v" ] ; then
+    L9+=(" Mac OS : $d ($e) n'existe pas ici.") ; [ "$e" = "ShapeShiftShaver, demarrage" ] && MANQUE="$MANQUE, $d"
+    continue
+  fi
+  o=$(du -sxb "$r$v" | cut -f1)
+  if grep -qxF "$d" <<< "$VOYAGE" && { [ "$d" = "$v" ] || grep -qxF "$v" <<< "$VOYAGE" ; } || sous_garde "$v" ; then
+    L9+=(" Mac OS : $d ($(go "$o")) VOYAGE avec le clone ($e)")
+  elif [ -f "$r$v" ] && { [ "$(stat -c %d "$r$v")" = "$DEV" ] || [[ $v == /home/* ]] ; } ; then
+    case " ${FICH[*]} " in *" $v "*) ;; *) FICH+=("$v") ; BESOIN=$((BESOIN + o)) ;; esac
+    L9+=(" Mac OS : $d ($(go "$o")) VOYAGE, copie a part ($e ; malgre une exclusion)")
+  else
+    L9+=(" ATTENTION : $d ($e) ne voyage PAS (sur un autre disque, hors de /home).")
+    [ "$e" = "ShapeShiftShaver, demarrage" ] && MANQUE="$MANQUE, $d"
+  fi
+done
 [ ${#TIGRE[@]} -gt 0 ] || TIGRE=(" Tiger  : aucun disque Mac dans les reglages de Ptolemy-Ports ici.")
 echo " A copier : $(go "$BESOIN")   Place sur la cible : $(go "$PLACE")"
 if [ "$BESOIN" -gt "$PLACE" ] ; then
@@ -1005,6 +1053,7 @@ echo " Clone  : $GENRE"
 [ "$MODE" = w ] && echo " Mode   : workstation (services masques et GRUB cache, sur la cle seulement)"
 echo " Taille : $(go "$BESOIN") a copier, $(go "$PLACE") sur la cible"
 printf '%s\n' "${TIGRE[@]}"
+[ ${#L9[@]} -gt 0 ] && printf '%s\n' "${L9[@]}"
 [ ${#LIGNES[@]} -gt 0 ] && printf '%s\n' "${LIGNES[@]}"
 if [ "$FUSION" = oui ] && [ "$NPP" = 0 ] ; then
   echo " ATTENTION : aucun dossier partage de Ptolemy-Ports ne voyage. Dans la session Fusion-2005 :"
@@ -1020,13 +1069,18 @@ if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle
   p=$(paquets_manquants "${SRC%/}")
   [ -n "$p" ] && echo "          A installer ici, par apt (moins de 400 Ko) : $p"
 fi
-[ -n "$ICONES" ] && echo " Icones : $ICONES"
+if [ -n "$ICONES" ] ; then echo " Icones : $ICONES"
+elif [ -e "${SRC%/}$D_ICONES/pose" ] ; then echo " Icones : les votres, deja installees ici"
+else echo " Icones : dessins generaux (pas de icones.txz trouve)" ; fi
 if [ -n "$FICHE_NEUVE" ] ; then echo " Fiche  : la commande \"fiche\" sera posee ($FICHE_NEUVE)"
 elif [ ! -x "${SRC%/}/usr/local/bin/fiche" ] ; then
   echo " Fiche  : absente (mettre fiche.sh a cote de cloner.sh pour l'avoir sur le clone)" ; fi
 if pgrep -f '/Ptolemy-Ports/ptolemy-ports' >/dev/null ; then
   echo " ATTENTION : Ptolemy-Ports tourne. Son disque Mac serait copie comme apres une"
   echo "          coupure de courant. Mieux : abandonner, eteindre le Mac dans Tiger, relancer."
+fi
+if pgrep -f '/(ShapeShiftShaver|BasiliskII)(-nozero)?( |$)' >/dev/null ; then
+  echo " ATTENTION : ShapeShiftShaver ou Basilisk II tourne : meme remarque, l'eteindre d'abord."
 fi
 case "$A" in
   M) echo " Action : mise a jour du clone existant" ; MOT=o
@@ -1045,6 +1099,9 @@ if [ -n "$P" ] ; then
     echo "          Si elle DORT (capot ferme), elle detruira ce disque a son reveil : l'eteindre d'abord."
     read -r -p "Cette machine est-elle bien ETEINTE, ou redemarree depuis ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
   fi
+fi
+if [ -n "$MANQUE" ] ; then
+  read -r -p "Faire ce clone SANS le disque de Mac OS 9 (${MANQUE#, }) ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
 fi
 if [ "${SANS:-}" = oui ] ; then  # f8 ne faisait que le dire : la ligne passait inapercue (Alex, 30 dec.)
   read -r -p "Faire ce clone SANS dossier partage dans Tiger ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
@@ -1131,6 +1188,15 @@ for g in "${GARDES[@]}" ; do
   [ "$a" = "$b" ] || stop "$g : $a elements ici, $b sur le clone"
   echo "$g : $b elements, sur le clone"
 done
+for g in "${FICH[@]}" ; do       # un disque Mac ou une ROM : copie, puis relu en entier
+  titre "Disque Mac : $g" ; b=non
+  for _ in 1 2 ; do
+    rsync -aHAXS --numeric-ids -R "${SRC%/}/./${g#/}" "$DEST/" || stop "copie de $g"
+    cmp -s "${SRC%/}$g" "$DEST$g" && { b=oui ; break ; }
+  done
+  [ $b = oui ] || stop "$g change pendant la copie : eteindre ce Mac (ShapeShiftShaver, Basilisk II), puis relancer"
+  echo "$g : identique, sur le clone"
+done
 for c in "${VOY[@]}" ; do [ -d "$DEST$c" ] || stop "$c manque dans le clone" ; done
 titre "Verification 2/2 : controle btrfs de la cible"
 btrfs scrub start -B "$DEST" | grep -E "Error summary|Status" ||
@@ -1184,7 +1250,7 @@ if [ -n "$USB" ] ; then
   echo "Pour demarrer un Mac dessus : touche alt, puis \"Fusion - cle\" (ou \"EFI Boot\")."
 else
   echo "Eteindre, retirer la cle, rallumer (Mac : touche alt, \"Fusion - disque\" ou \"EFI Boot\")."
-  [ "$SITE" = o ] || echo "NE PAS ouvrir de session : console texte (Ctrl+Alt+F2)," \
-    "root, puis  /root/personnaliser.sh"
+  [ "$SITE" = o ] || echo "NE PAS ouvrir de session : console texte (Mac : Fn+Ctrl+Alt+F2," \
+    "PC : Ctrl+Alt+F2), se connecter en root, puis  /root/personnaliser.sh"
 fi
 fin 0

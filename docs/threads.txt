@@ -15,6 +15,9 @@ entries deleted. What and why: docs/manual.txt, section 4.
 2027-01-01  Fusion -> SSS, PP  INFO  Q4OS's Trinity sets XDG_CONFIG_HOME to
   ~/.configtde: SSS's settings are there when started from Trinity. Our
   Fusion-1999 takes them if they exist. PP reads ~/.config, always.  [OPEN]
+2027-01-01  Fusion -> SSS  INFO  Fusion-1999, first start by Alex: no disk, our
+  fault (the cloner had left it out). f13 reads "disk" and "rom" in your
+  settings and Basilisk II's, and takes them always.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 15  Tiger's "Log Out" must bring Alex back
   to the host's login screen: a code of its own (not 0, not 97).  [OPEN]
 2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants the "UNIX"

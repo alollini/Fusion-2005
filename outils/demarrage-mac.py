@@ -9,6 +9,7 @@
 # poser a cote de cloner.sh. Noms connus : Firefox, Terminal, "Changer de session" (les icones
 # dans Tiger), cle-64, cle-128 (le menu de demarrage, selon la taille de la cle) :
 #     python3 outils/demarrage-mac.py --images icones.txz Firefox=a.png cle-64=b.png ...
+# "@Firefox", "@Terminal", "@Session" a la place d'un fichier : nos dessins (cloner/dessins.txz).
 # L'idee et les deux formats viennent de TenLives (github.com/Jab-Bonstein/TenLives, e1070ba,
 # cheetah/release/start_volume.py, licence MIT) ; les dessins et ce code sont a nous.
 import base64, io, lzma, os, struct, sys, tarfile
@@ -62,8 +63,22 @@ def icns(i):
     c = b"".join(t + struct.pack(">I", len(x) + 8) + x for t, x in m)
     return b"icns" + struct.pack(">I", len(c) + 8) + c
 
+def general(quoi):              # nos dessins pour dessins.txz : un navigateur, un terminal, un changement de session
+    i = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0)) ; d = ImageDraw.Draw(i)
+    if quoi == "Firefox":       # un globe : le logo du navigateur n'est pas a nous
+        d.ellipse((72, 72, 952, 952), fill=BLEU, outline=NOIR, width=24)
+        for m in (150, 330): d.ellipse((512 - m, 84, 512 + m, 940), outline=BLANC, width=26)
+        for y, x in ((300, 385), (512, 426), (724, 385)): d.line((512 - x, y, 512 + x, y), fill=BLANC, width=26)
+    elif quoi == "Terminal":
+        d.rounded_rectangle((62, 132, 962, 892), 70, fill=NOIR, outline=GRIS, width=40)
+        d.line((220, 320, 400, 460, 220, 600), fill=BLANC, width=60, joint="curve") ; d.line((460, 620, 720, 620), fill=BLANC, width=60)
+    else:                       # une porte, et la fleche pour sortir
+        d.rounded_rectangle((120, 82, 620, 942), 40, fill=CLAIR, outline=NOIR, width=30) ; d.ellipse((500, 490, 560, 550), fill=NOIR)
+        d.polygon(((440, 420), (740, 420), (740, 290), (970, 512), (740, 734), (740, 604), (440, 604)), fill=BLEU, outline=NOIR, width=18)
+    return i
+
 def icns_image(chemin):         # de 16 a 128 points pour Tiger, 256 (ic08) pour le menu de demarrage
-    i = Image.open(chemin).convert("RGBA") ; i = i.crop(i.getchannel("A").getbbox()) ; c = max(i.size)
+    i = general(chemin[1:]) if chemin[0] == "@" else Image.open(chemin).convert("RGBA") ; i = i.crop(i.getchannel("A").getbbox()) ; c = max(i.size)
     o = Image.new("RGBA", (c, c), (0, 0, 0, 0)) ; o.paste(i, ((c - i.width) // 2, (c - i.height) // 2)) ; m = []
     for n, t, k in ((16, b"is32", b"s8mk"), (32, b"il32", b"l8mk"), (48, b"ih32", b"h8mk"), (128, b"it32", b"t8mk")):
         r, v, b, a = o.resize((n, n), Image.LANCZOS).split()

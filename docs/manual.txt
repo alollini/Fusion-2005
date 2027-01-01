@@ -854,6 +854,19 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2027-01-01  f13. Seen by Alex with f12, MacBook Air: the icon of a key in
+            the Mac's start-up menu (the general one: his icones.txz was
+            not taken, probably not beside the script); "unmount force"
+            then "eraseVolume" mended his LINUX partition (Monterey);
+            Fusion-1999 had no disk. Reading [80 %]: his settings name a
+            disk that an old "exclure=" line leaves out, and the cloner
+            said nothing of SSS's disks. Now read from the settings,
+            copied in spite of an exclusion, compared byte by byte; the
+            start-up disk missing stops with a question, "no" by
+            default; the session names a missing disk. icones.txz is
+            looked for in Downloads too, and the summary says which is
+            taken; cloner/dessins.txz, our own drawings, for everybody
+            else. The release holds the tools. Lab only.
 2027-01-01  cloner/preparer-mac.sh and the page "beside macOS" rewritten:
             no more Disk Utility. Lab only, no Mac yet.
 2027-01-01  f12: the note "running" and the question before a key that a
