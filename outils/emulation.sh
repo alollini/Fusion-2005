@@ -39,8 +39,8 @@ un() { # nom, programme, prefs possibles...
 }
 echo "Pour $Q, a copier dans $RACINE :"
 L=$H/.local/share ; C=$H/.config
-un Basilisk         "$L/BasiliskII-SSS"   "$H/.basilisk_ii_prefs"      "$C/BasiliskII/prefs"
-un ShapeShiftShaver "$L/ShapeShiftShaver" "$H/.shapeshiftshaver_prefs" "$C/ShapeShiftShaver/prefs"
+un Basilisk         "$L/BasiliskII-SSS"   "$H/.basilisk_ii_prefs"      "$C/BasiliskII/prefs" "${C}tde/BasiliskII/prefs"
+un ShapeShiftShaver "$L/ShapeShiftShaver" "$H/.shapeshiftshaver_prefs" "$C/ShapeShiftShaver/prefs" "${C}tde/ShapeShiftShaver/prefs"
 un Ptolemy-Ports    "$L/Ptolemy-Ports"    "$C/Ptolemy-Ports/prefs"
 echo ; [ ${#SRC[@]} -gt 0 ] || { echo "Rien a copier." ; exit 0 ; }
 echo "L'historique de Ptolemy-Ports et les dossiers partages restent ou ils sont."

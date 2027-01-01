@@ -1,0 +1,14 @@
+name: A problem
+description: Something does not work with the cloner, a key it made, or a session Fusion-2005 or Fusion-1999
+body:
+  - type: input
+    attributes: {label: Version, description: "First line the cloner shows, for example f11"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Your computer and its system, description: "For example: MacBook Air 2015, started on a key made from Q4OS 6 Trinity"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: What you did, what happened, what you expected, description: "Each time, or now and then?"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: What the program said, description: "The cloner's summary, or ~/.fusion-2005-session.log, ~/.fusion-1999-session.log, or the command fiche. Read it first: it names your computer, user and folders. Never a password, a key, a ROM or a disk image."}

@@ -482,7 +482,7 @@ The keys of a Mac's keyboard light (Coordination and Alex, 30 Dec). On
   sixteenths of the maximum (the bright ones cannot be told apart);
   from any value, the next one above or below. Screen: sixteen equal
   steps, never to black. Not seen: the ten steps on a real keyboard;
-  the same keys in a session Fusion-1999 (not written yet).
+  the same keys in a session Fusion-1999 (f11).
   Lab: the steps, a machine without the light, the user nobody.
   Not done: off when the screen sleeps (the
   session knows that, not the system); the screen's and the sound's
@@ -584,6 +584,33 @@ Firefox and the terminal in the session (ORCHESTRE 007, 3.3; f5). The way
   Cloning from the session: open Terminal, shut Tiger down (the terminal
   stays), "sudo cloner". The cloner says so when PP is running: its disk
   would be copied as after a power cut.
+
+The keyboard is the Mac's (ORCHESTRE 012, 7). Holding it is the
+  emulators' work (SSS r94, PP). Our part: our sessions take no key.
+  Lab, 1 Jan 2027, PP p10 in Fusion-2005: Cmd-W, Cmd-Q, Cmd-Option-W,
+  Cmd-Tab, Ctrl-Q, Alt-F4: PP stays, and a window in front receives
+  Cmd-W, Cmd-Q and Cmd-Tab. The light keys are the system's, on purpose.
+
+Firefox's profile (Alex, f10: "not my profile"). Under Trinity, Q4OS sets
+  XDG_CONFIG_HOME to ~/.configtde (its forum says so; Alex's computer has
+  no ~/.mozilla/firefox). Firefox from 147 on, LXTerminal and SSS
+  look there. Our session had not set it. Now Firefox and the terminal are
+  started with it when that folder exists; PP reads ~/.config, always.
+  Lab: a stand-in for Firefox receives it. [85 %: that it is the cause]
+
+Fusion-1999 (ORCHESTRE 009 A, 012 3; f11): SSS alone, "--fusion", no
+  window manager, no host program until hote_lance. Code 0: poweroff; 97:
+  the login screen; else a message. To be seen by Alex: lights, sound,
+  battery in the menu bar, Shut Down. Lab: a stand-in gives the codes; the
+  real SSS has not run in it. PP's --fits is not asked yet: Alex chooses
+  by hand; a lesser computer could be told at the start of Fusion-2005.
+
+The Mac's start-up menu (ORCHESTRE 012, 6e; f11). In the EFI partition:
+  /.VolumeIcon.icns, and beside BOOTX64.EFI .disk_label, .disk_label_2x
+  and .contentDetails. A key: "Fusion - cle" (with its accent); a disk:
+  "Fusion - disque". Made by outils/demarrage-mac.py, kept in cloner.sh
+  ("enseigne"). A failure stops nothing. Lab: the files, read back.
+  NOT seen: a Mac's menu. [75 %; the icon is the less sure of the two]
 
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
@@ -782,6 +809,11 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2027-01-01  f11, ORCHESTRE 012: Fusion-1999; Firefox and the terminal with
+            Trinity's settings; the name and icon at a Mac's start; a
+            form for issues (issues are turned off here). Found by the
+            lab: two kept folders with the same parent, the second was
+            left out (rules "-" of the first before "+" of the second).
 2026-12-30  SEEN by Alex, a key f10 on a MacBook Air, Fusion-2005: the
             shared folder is in Tiger with "Applications Unix" in it,
             and its applications start. Not right: no icons (he has

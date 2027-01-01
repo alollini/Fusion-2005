@@ -17,7 +17,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f10
+VERSION=f11
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; VIDE="" ; PHOTO=
@@ -119,7 +119,7 @@ arrete() {                     # arrete CHEMIN -> le rang du premier dossier du 
   done
 }
 garder_regles() {              # regles rsync qui ouvrent, dans un dossier exclu, le chemin de chaque dossier garde
-  local p a i ou n
+  local p a i ou n m=""          # tous les "+" d'abord : sinon le "-" d'un dossier ferme son voisin garde (f11)
   for p ; do
     ou=$(arrete "$p") ; [ -n "$ou" ] || continue
     IFS=/ read -r -a n <<< "${p#/}"
@@ -127,12 +127,13 @@ garder_regles() {              # regles rsync qui ouvrent, dans un dossier exclu
       a="$a/${n[i]}" ; [ "$i" -ge "$ou" ] && echo "+ $a/" ; done
     echo "+ $p/**"
     a=$p ; for ((i=${#n[@]}-1 ; i>ou ; i--)) ; do  # - leurs voisins
-      a=${a%/*} ; echo "- $a/*" ; done
+      a=${a%/*} ; m="$m- $a/*"$'\n' ; done
   done
+  printf '%s' "$m"
 }
 partages() {                   # "emulateur|dossier" : les dossiers partages (lignes "extfs" de leurs reglages)
   local f d e
-  for f in "${SRC%/}"/home/*/.config/{Ptolemy-Ports,ShapeShiftShaver,BasiliskII}/prefs \
+  for f in "${SRC%/}"/home/*/.config{,tde}/{Ptolemy-Ports,ShapeShiftShaver,BasiliskII}/prefs \
            "${SRC%/}"/home/*/.{shapeshiftshaver,basilisk_ii}_prefs "${SRC%/}"/EMULATION/*/prefs ; do
     [ -f "$f" ] || continue
     case "$f" in *tolemy*) e=Ptolemy-Ports ;; *[Bb]asilisk*) e="Basilisk II" ;; *) e=ShapeShiftShaver ;; esac
@@ -247,7 +248,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f10, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f11, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
@@ -255,7 +256,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f10 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f11 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -289,9 +290,12 @@ FIN
   chmod 755 "$a/MacOS/demander" ; rm -f "$a"/demande.*    # une demande d'hier ne compte plus
 }
 demande() { set -- "$L/$1.app/Contents"/demande.* ; [ -e "$1" ] && rm -f "$@" ; }
+# Sous Trinity, Q4OS range les reglages des programmes dans ~/.configtde, et non ~/.config : sans
+# cette ligne, Firefox ouvre ici un profil neuf, et le terminal perd ses raccourcis (Alex, f10).
+X="$HOME/.configtde" ; [ -d "$X" ] || X=${XDG_CONFIG_HOME:-$HOME/.config}
 ouvre() {                      # comme le Dock : deja ouvert, il passe devant ; sinon il est lance
   wmctrl -xa "$1" 2>/dev/null && return
-  echo "$(date +%T) $2" ; "$2" & DERNIER=$!
+  echo "$(date +%T) $2 (reglages : $X)" ; XDG_CONFIG_HOME="$X" "$2" & DERNIER=$!
 }
 
 xsetroot -solid black 2>/dev/null
@@ -372,7 +376,39 @@ fi
 [ -n "$G" ] && kill "$G" 2>/dev/null
 echo "fin $(date '+%F %T')"
 FIN_SESSION
-  chmod 755 "$1/usr/local/bin/fusion-2005-session" || stop "session Fusion"
+  cat > "$1/usr/local/bin/fusion-1999-session" <<'FIN_SESSION'
+#!/bin/sh
+# fusion-1999-session (f11, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
+# ShapeShiftShaver (SSS, r94 ou plus) et Mac OS 9 seuls a l'ecran, sans bureau ni gestionnaire de
+# fenetres. Tout le clavier est au Mac ; les touches des lumieres sont au systeme (touches-mac).
+#   Eteindre dans Mac OS   : l'ordinateur s'eteint (SSS rend 0, et seulement dans ce cas).
+#   Ctrl+Alt+Echap         : SSS s'arrete, retour a l'ecran de connexion. C'est une coupure de
+#                            courant pour le Mac : enregistrer d'abord.
+#   Ctrl+Alt+virgule       : les reglages de SSS.
+# Ce qui s'est passe : ~/.fusion-1999-session.log
+exec > "$HOME/.fusion-1999-session.log" 2>&1
+echo "fusion-1999-session f11 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+dit() {                        # le dire a l'ecran, puis rendre la main
+  echo "$1"
+  if command -v xmessage >/dev/null 2>&1 ; then xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion."
+  else sleep 5 ; fi
+}
+S="$HOME/.local/bin/ShapeShiftShaver" ; X="$HOME/.configtde"
+xsetroot -solid black 2>/dev/null
+[ -x "$S" ] || { dit "ShapeShiftShaver n'est pas installe pour cet utilisateur : $S." ; exit ; }
+# Les reglages de la session Trinity (Q4OS les met dans ~/.configtde), s'il y en a.
+[ -f "$X/ShapeShiftShaver/prefs" ] && export XDG_CONFIG_HOME="$X"
+"$S" --fusion ; C=$?
+echo "$(date +%T) ShapeShiftShaver a rendu $C"
+if [ $C = 0 ] ; then
+  echo "$(date +%T) eteindre l'ordinateur"
+  if systemctl --no-ask-password poweroff ; then sleep 60     # systemd ferme la session
+  else dit "Mac OS est eteint, mais Linux a refuse d'eteindre l'ordinateur." ; fi
+elif [ $C != 97 ] ; then dit "ShapeShiftShaver s'est arrete sur une erreur ($C)."
+fi
+echo "fin $(date '+%F %T')"
+FIN_SESSION
+  chmod 755 "$1/usr/local/bin/fusion-2005-session" "$1/usr/local/bin/fusion-1999-session" || stop "session Fusion"
   # La liste de ce que le Mac pourra faire lancer (ORCHESTRE 009, C) : des fichiers .desktop, a
   # root, hors de tout dossier partage. Personne ne la lit encore (la porte "hote_lance" est a venir).
   d="$1/EMULATION/Applications Unix" ; mkdir -p "$d" && chmod 755 "$1/EMULATION" "$d"
@@ -392,19 +428,233 @@ FIN_SESSION
   for d in "$1/usr/share/xsessions" "$1/opt/trinity/share/apps/tdm/sessions" ; do
     [ "$d" = "$1/usr/share/xsessions" ] && mkdir -p "$d"
     [ -d "$d" ] || continue
-    cat > "$d/fusion-2005.desktop" <<'FIN'
-[Desktop Entry]
-Type=XSession
-Name=Fusion-2005
-Comment=Mac OS X Tiger seul a l'ecran, sans bureau (essai)
-Exec=/usr/local/bin/fusion-2005-session
-FIN
+    for p in "2005:Mac OS X Tiger" "1999:Mac OS 9" ; do
+      printf '%s\n' "[Desktop Entry]" Type=XSession "Name=Fusion-${p%:*}" \
+        "Comment=${p#*:} seul a l'ecran, sans bureau (essai)" \
+        "Exec=/usr/local/bin/fusion-${p%:*}-session" > "$d/fusion-${p%:*}.desktop"
+    done
     # L'ecran de connexion (TDM) lit ce fichier en root pour dresser sa liste, puis au
     # nom de l'utilisateur pour lancer la session. Ferme a l'utilisateur, la session est
     # proposee mais ne part pas : Xsession recoit un nom vide (vu par Alex, f1).
     # Un fichier qui existe garde ses droits quand on le recrit : les redonner.
-    chmod 644 "$d/fusion-2005.desktop" && chmod a+rx "$d" || stop "session Fusion"
+    chmod 644 "$d/fusion-2005.desktop" "$d/fusion-1999.desktop" && chmod a+rx "$d" || stop "session Fusion"
   done
+}
+# Le menu de demarrage d'un Mac (touche alt) : un nom et une icone, pour voir sans hesiter une cle
+# ou un disque interne, et Linux, pas Mac OS. Dessines par outils/demarrage-mac.py ; l'idee et les
+# formats sont de TenLives (github.com/Jab-Bonstein/TenLives, licence MIT). Un echec n'arrete rien.
+enseigne() {                   # enseigne PARTITION-EFI-MONTEE cle|disque
+  local t f ; t=$(mktemp -d) || return ; mkdir -p "$1/EFI/BOOT"
+  base64 -d <<'FIN_ENSEIGNE' | tar -xJ -C "$t" 2>/dev/null
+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
+FIN_ENSEIGNE
+  for f in disk_label disk_label_2x contentDetails ; do cp "$t/$2.$f" "$1/EFI/BOOT/.$f" ; done 2>/dev/null &&
+    cp "$t/$2.contentDetails" "$1/EFI/BOOT/.disk_label.contentDetails" && cp "$t/$2.icns" "$1/.VolumeIcon.icns" ||
+    echo "(note : nom et icone du menu de demarrage non poses ; la cle demarre quand meme, \"EFI Boot\")"
+  rm -rf "$t"
 }
 ferme() { [ -e "$1" ] && [ -z "$(find "$1" -maxdepth 0 -perm -o=r 2>/dev/null)" ] ; }   # les autres ne le lisent pas
 perso() { cat <<'FIN_PERSO'
@@ -720,7 +970,9 @@ if [ "$FUSION" = oui ] && [ "$NPP" = 0 ] ; then
 fi
 if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle ?
   f=${SRC%/}/usr/share/xsessions/fusion-2005.desktop
-  echo " Fusion : session \"Fusion-2005\" a l'ecran de connexion."
+  echo " Fusion : sessions \"Fusion-2005\" (Tiger) et \"Fusion-1999\" (Mac OS 9) a l'ecran de connexion."
+  ls "${SRC%/}"/home/*/.local/bin/ShapeShiftShaver >/dev/null 2>&1 ||
+    echo "          ShapeShiftShaver n'est pas installe ici : \"Fusion-1999\" le dira et rendra la main."
   ferme "$f" && echo "          Son fichier est FERME a l'utilisateur (droits $(stat -c %a "$f")) : il sera rouvert."
   p=$(paquets_manquants "${SRC%/}")
   [ -n "$p" ] && echo "          A installer ici, par apt (moins de 400 Ko) : $p"
@@ -857,6 +1109,7 @@ if [ -z "$ESSAI" ] ; then
   cp "$DEST/boot/efi/EFI/debian/grub.cfg" "$DEST/boot/efi/EFI/BOOT/grub.cfg"
 elif [ "$MODE" = w ] ; then allege "$DEST"
 fi
+if [ -n "$USB" ] ; then enseigne "$DEST/boot/efi" cle ; else enseigne "$DEST/boot/efi" disque ; fi
 
 [ -x "$DEST/usr/local/sbin/cloner" ] && [ -x "$DEST/root/personnaliser.sh" ] ||
   stop "les scripts manquent dans le clone"
@@ -869,9 +1122,9 @@ titre "TERMINE en $MIN min - clone $GENRE sur $D"
 if [ -n "$USB" ] ; then
   [ -z "$ESSAI" ] && udisksctl power-off -b "$D" 2>/dev/null &&
     echo "Cle ejectee : vous pouvez la retirer."
-  echo "Pour demarrer un Mac dessus : touche alt, puis \"EFI Boot\"."
+  echo "Pour demarrer un Mac dessus : touche alt, puis \"Fusion - cle\" (ou \"EFI Boot\")."
 else
-  echo "Eteindre, retirer la cle, rallumer (Mac : touche alt, \"EFI Boot\")."
+  echo "Eteindre, retirer la cle, rallumer (Mac : touche alt, \"Fusion - disque\" ou \"EFI Boot\")."
   [ "$SITE" = o ] || echo "NE PAS ouvrir de session : console texte (Ctrl+Alt+F2)," \
     "root, puis  /root/personnaliser.sh"
 fi

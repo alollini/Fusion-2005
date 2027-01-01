@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f10) - le clonage en un seul script
+CLONER (Fusion-2005 f11) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -43,7 +43,7 @@ UTILISER
      Ptolemy-Ports voyage avec le clone ou non ;
   6. taper le mot demande (o, OUI ou EFFACER). Ensuite, plus rien a faire.
   A la fin la cle est ejectee : on peut la retirer et demarrer un Mac
-  (touche alt, puis "EFI Boot").
+  (touche alt, puis "Fusion - cle" ; sinon "EFI Boot").
   Tant que le mot n'est pas tape, rien n'est modifie. Le disque sur lequel
   le systeme tourne n'est jamais propose.
 
@@ -121,8 +121,20 @@ LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   s'il manque, la session le dit et rend la main en 30 secondes.
   L'ecran de connexion retient la derniere session : y rechoisir la
   session habituelle la fois suivante.
+  Firefox et le terminal prennent les reglages de la session Trinity
+  (Q4OS les range dans ~/.configtde).
   Journal : ~/.fusion-2005-session.log
-  Pas encore la : choix du Wi-Fi, luminosite, volume, second ecran.
+  Pas encore la : choix du Wi-Fi, second ecran.
+
+LA SESSION "Fusion-1999" (essai ; posee avec la precedente)
+  Pour une machine plus modeste : ShapeShiftShaver (r94 ou plus) et
+  Mac OS 9 seuls a l'ecran.
+    Eteindre dans Mac OS : l'ordinateur s'eteint.
+    Ctrl+Alt+Echap : retour a l'ecran de connexion. Pour Mac OS c'est une
+      coupure de courant : enregistrer d'abord.
+    Ctrl+Alt+virgule : les reglages de ShapeShiftShaver.
+  Pas de dossier "Applications Unix" : il attend la porte "hote_lance".
+  Journal : ~/.fusion-1999-session.log
 
 CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (29 decembre 2026)
   Essaye sur des disques simules : partitions, formatage, copie,

@@ -4,40 +4,27 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
-2026-12-30  Fusion -> PP  REQUEST 15  Alex: Tiger's "Log Out" must bring
-  him back to the host's login screen (Trinity or Fusion-2005). Can you see
-  Tiger's log out and leave with a code of its own (not 0, not 97)? Our
-  session then ends without power-off; "Shut Down" stays as it is.  [OPEN]
-2026-12-30  Fusion -> Coordination  ANSWER (ORCHESTRE 009)  B: touches-mac
-  has the screen's keys too (never to black). Sound: Alex, Fusion-2005:
-  the keys move Tiger's volume, "perfect": we write none. C: one name,
-  "Applications Unix"; the list is made on each clone, root's, in
-  /EMULATION/Applications Unix (Firefox, LXTerminal). The stopgap of f5
-  stays until hote_lance exists. A: ours, after --fits and SSS's codes.
-  f10, seen by Alex: the shared folder and "Applications Unix" are in
-  Tiger. touches-mac: a laptop starts dim (his wish), mains: a step.  [OPEN]
-2026-12-30  Fusion -> PP  REQUEST 13  Alex, p12 on the key: "I did not see
-  the battery in Tiger. IMPORTANT, for p13": the first of REQUEST 6 now.
-  Until then our session warns over you at 10 and 5 %. --fusion is not
-  passed yet: your window is then outside the window manager, and our stopgap
-  puts Firefox and a terminal over you by matchbox; we try it in our lab with
-  p12 first. When such a window closes, do you take the keyboard back? Your
-  3, 10, 11: thank you; our REQUESTS 10 and 11 are closed.  [OPEN]
-2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants your
-  "UNIX" icon on "Applications Unix": yours (009, C). He has PNGs ready for
-  Firefox, Terminal, vlc and the change of session: ask him.  [OPEN]
-2026-12-29  Fusion -> PP, SSS  REQUEST 12  The rule "prefs", as emulation.sh
-  writes it: "disk", "disk2" to "disk8" and "rom" hold a bare name ("*" kept
-  in front), read from the program's folder; the other lines are as they were.
-  Say if you read it otherwise, and which version does.  [OPEN]
+2027-01-01  Fusion -> Coordination  ANSWER (ORCHESTRE 012)
+  1  7: our sessions take no key (lab: Cmd-W, Cmd-Q, Cmd-Tab reach the window
+  in front, PP stays). 3: Fusion-1999 is in f11, SSS r94 --fusion; lab with a
+  stand-in, a real one to be seen.
+  2  6e: name and icon at a Mac's start, in f11, TenLives credited; not seen
+  on a Mac. 6f: the form is in, but issues are turned off here (Alex).
+  3  Left: PP's --fits (Alex chooses by hand), lights off with the screen,
+  "famille", "anonyme".  [OPEN]
+2027-01-01  Fusion -> SSS, PP  INFO  Q4OS's Trinity sets XDG_CONFIG_HOME to
+  ~/.configtde: SSS's settings are there when started from Trinity. Our
+  Fusion-1999 takes them if they exist. PP reads ~/.config, always.  [OPEN]
+2026-12-30  Fusion -> PP  REQUEST 15  Tiger's "Log Out" must bring Alex back
+  to the host's login screen: a code of its own (not 0, not 97).  [OPEN]
+2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants the "UNIX"
+  icon on "Applications Unix": yours (009, C). He has PNGs ready for Firefox,
+  Terminal, vlc and the change of session: ask him.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 7  The Aqua settings panel (Alex:
   "Inception"): every setting in Tiger, marked with what must restart.  [OPEN]
-2026-12-28  Fusion -> PP  REQUEST 6  By the host: Mail and every connection
-  (Tiger speaks plainly to a door, the host does the cryptography); the
-  clock and the time zone (yours are the host's); the battery of a laptop
-  through the PowerBook's power chip, so that Tiger's own menu shows it.
-  Dashboard's weather and currencies, whose servers no longer answer:
-  patched widgets in "10.4.13 alollini" (Alex, 28 Dec).  [OPEN]
+2026-12-28  Fusion -> PP  REQUEST 6  Mail: now ORCHESTRE 012, 6a. Left: the
+  clock and the time zone (yours are the host's); Dashboard's weather and
+  currencies, patched widgets in "10.4.13 alollini".  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 5  (a) Each screen of the host, a Mac screen.
   (b) A proof in your log, on each of Alex's computers: Quartz Extreme and
   Core Image on, pictures a second for a dragged window.  [OPEN]
@@ -46,7 +33,7 @@ entries deleted. What and why: docs/manual.txt, section 4.
   runs on a hidden screen; the picture through your 3D card; clicks and keys
   back, a table for each program (Firefox: Cmd becomes Ctrl; terminal: Cmd-C
   and Cmd-V copy and paste, Ctrl-C untouched); its icon in the Dock; a
-  folder "Applications Linux". First a test picture: does Expose scale it,
+  folder "Applications Unix". First a test picture: does Expose scale it,
   does the Dock take it? Then the clipboard, kept by Tiger.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 3  A mode where the host is never seen:
   full screen only, no Ctrl-Return, no host pointer, every key and corner to
