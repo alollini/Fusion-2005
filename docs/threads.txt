@@ -18,8 +18,8 @@ entries deleted. What and why: docs/manual.txt, section 4.
 2026-12-30  Fusion -> PP  REQUEST 15  Tiger's "Log Out" must bring Alex back
   to the host's login screen: a code of its own (not 0, not 97).  [OPEN]
 2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants the "UNIX"
-  icon on "Applications Unix": yours (009, C). He has PNGs ready for Firefox,
-  Terminal, vlc and the change of session: ask him.  [OPEN]
+  icon on "Applications Unix": yours (009, C). The three applications in it
+  have Alex's icons since f12 (private file); the folder has none.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 7  The Aqua settings panel (Alex:
   "Inception"): every setting in Tiger, marked with what must restart.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 6  Mail: now ORCHESTRE 012, 6a. Left: the

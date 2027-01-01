@@ -15,7 +15,7 @@ F="$HOME/fiche-$NOM-$(date +%m%d%H%M).txt"
 ROOT=0 ; if sudo -v 2>/dev/null ; then ROOT=1 ; else echo "(sans mot de passe : pas de mesure du disque)" ; fi
 lis() { cat "$1" 2>/dev/null | head -1 ; }
 {
-echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f11"
+echo "FICHE $NOM - $(date '+%F %T') - fiche.sh de Fusion-2005 f12"
 echo
 echo "== MACHINE"
 echo "modele      : $(lis /sys/class/dmi/id/product_name)   carte : $(lis /sys/class/dmi/id/board_name)"

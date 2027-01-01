@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f11) - le clonage en un seul script
+CLONER (Fusion-2005 f12) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -163,3 +163,14 @@ CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (29 decembre 2026)
   Mise a jour (M) d'un DISQUE INTERNE : elle remplace le systeme installe,
   utilisateur compris. Le script le dit et demande OUI.
 ==============================================================================
+
+UN ORDINATEUR QUI DORT AVEC SA CLE
+  Ne jamais retirer la cle d'un ordinateur en veille pour la mettre a
+  jour : a son reveil il y ecrirait ses vieilles donnees et la
+  detruirait. L'eteindre d'abord. Depuis f12 le cloner le demande si la
+  cle n'a pas ete eteinte proprement.
+
+VOS ICONES (facultatif)
+  Un fichier icones.txz a cote de cloner.sh : les icones de Firefox, du
+  Terminal et de "Changer de session" dans Tiger, et l'image de la cle au
+  demarrage d'un Mac. Pour le fabriquer : outils/demarrage-mac.py.

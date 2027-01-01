@@ -612,6 +612,28 @@ The Mac's start-up menu (ORCHESTRE 012, 6e; f11). In the EFI partition:
   ("enseigne"). A failure stops nothing. Lab: the files, read back.
   NOT seen: a Mac's menu. [75 %; the icon is the less sure of the two]
 
+A sleeping computer and its key (Alex, 1 Jan 2027). Facts: a key updated
+  by the cloner (M), put in a MacBook Air that woke from sleep instead of
+  starting; then "grub>" and no start. Our reading [85 %]: the laptop had
+  gone to sleep running from that key; Linux keeps a USB disk plugged
+  again for the same one (USB persist) and wrote its old data on it. The
+  lines "apfs.efi" on his picture are macOS's driver, without harm.
+  Since f12 a clone has a unit, fusion-temoin: it writes
+  /var/lib/fusion-2005/en-marche at the start and removes it at the end.
+  The cloner reads it on the target, mounted read only, without replaying
+  its log, before any writing (M, T, C where a clone is); it asks, "no" by
+  default. A clone that cannot be mounted: M refused. Not guarded: keys
+  made before f12; a computer off by its button (the question is then
+  answered "o"). Lab: the three cases, on a btrfs broken on purpose.
+
+Alex's icons (1 Jan 2027). His pictures (Firefox, a terminal, a Mac, two
+  keys) are others' logos and photographs: never here. He has them in
+  icones.txz, his private thread; the cloner puts them in
+  /usr/local/share/fusion-2005, they travel. In Tiger: Resources of each
+  small application. At a Mac's start: cle-64 or cle-128 by the size.
+  Lab: the files read back; NOT seen in Tiger nor on a Mac. The folder's
+  own icon stays with classic-mac-tools.
+
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
   Tiger disk, Firefox with its passwords, the Wi-Fi connections, the
@@ -809,6 +831,9 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2027-01-01  f12: the note "running" and the question before a key that a
+            sleeping computer may hold is rewritten; Alex's own icons
+            (icones.txz, private).
 2027-01-01  f11, ORCHESTRE 012: Fusion-1999; Firefox and the terminal with
             Trinity's settings; the name and icon at a Mac's start; a
             form for issues (issues are turned off here). Found by the

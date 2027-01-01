@@ -5,6 +5,10 @@
 # pour une cle et pour un disque interne. Sert ici, une fois : le resultat est range dans
 # cloner.sh (fonction "enseigne"). Il faut Pillow et la police DejaVu Sans.
 #     python3 outils/demarrage-mac.py DOSSIER     ecrit aussi DOSSIER/enseigne.b64
+# Et vos propres images (jamais dans ce depot : logos, photos), pour un fichier icones.txz a
+# poser a cote de cloner.sh. Noms connus : Firefox, Terminal, "Changer de session" (les icones
+# dans Tiger), cle-64, cle-128 (le menu de demarrage, selon la taille de la cle) :
+#     python3 outils/demarrage-mac.py --images icones.txz Firefox=a.png cle-64=b.png ...
 # L'idee et les deux formats viennent de TenLives (github.com/Jab-Bonstein/TenLives, e1070ba,
 # cheetah/release/start_volume.py, licence MIT) ; les dessins et ce code sont a nous.
 import base64, io, lzma, os, struct, sys, tarfile
@@ -58,7 +62,22 @@ def icns(i):
     c = b"".join(t + struct.pack(">I", len(x) + 8) + x for t, x in m)
     return b"icns" + struct.pack(">I", len(c) + 8) + c
 
-if __name__ == "__main__":
+def icns_image(chemin):         # de 16 a 128 points pour Tiger, 256 (ic08) pour le menu de demarrage
+    i = Image.open(chemin).convert("RGBA") ; i = i.crop(i.getchannel("A").getbbox()) ; c = max(i.size)
+    o = Image.new("RGBA", (c, c), (0, 0, 0, 0)) ; o.paste(i, ((c - i.width) // 2, (c - i.height) // 2)) ; m = []
+    for n, t, k in ((16, b"is32", b"s8mk"), (32, b"il32", b"l8mk"), (48, b"ih32", b"h8mk"), (128, b"it32", b"t8mk")):
+        r, v, b, a = o.resize((n, n), Image.LANCZOS).split()
+        m += [(t, bytes(4 if n == 128 else 0) + b"".join(serre(x.tobytes()) for x in (r, v, b))), (k, a.tobytes())]
+    s = io.BytesIO() ; o.resize((256, 256), Image.LANCZOS).save(s, "PNG", optimize=True) ; m.append((b"ic08", s.getvalue()))
+    c = b"".join(t + struct.pack(">I", len(x) + 8) + x for t, x in m)
+    return b"icns" + struct.pack(">I", len(c) + 8) + c
+
+if __name__ == "__main__" and sys.argv[1] == "--images":
+    with tarfile.open(sys.argv[2], "w:xz", format=tarfile.USTAR_FORMAT) as a:
+        for x in sys.argv[3:]:
+            nom, f = x.split("=", 1) ; b = icns_image(f) ; e = tarfile.TarInfo(nom + ".icns") ; e.size = len(b) ; e.mode = 0o644
+            a.addfile(e, io.BytesIO(b)) ; print(nom, len(b))
+elif __name__ == "__main__":
     os.chdir(sys.argv[1]) ; t = io.BytesIO() ; a = tarfile.open(fileobj=t, mode="w", format=tarfile.USTAR_FORMAT)
     for q, nom in (("cle", "Fusion - cl\u00e9"), ("disque", "Fusion - disque")):
         i = dessin(q == "cle") ; i.resize((256, 256), Image.LANCZOS).save(q + ".png")

@@ -17,7 +17,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f11
+VERSION=f12
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; VIDE="" ; PHOTO=
@@ -30,7 +30,7 @@ WEB=/var/www/html              # dossier du site web
 FUSION=non                     # oui : ajoute la session sans bureau "Fusion-2005" (essai)
 EXCLUS=() ; EXCLUS_S=() ; EXCLUS_P=()     # a ne pas copier : toujours, serveur, poste
 GARDER=()                      # dossiers a copier quand meme, dans un dossier exclu (cloner.conf)
-CONF="" ; CONF_NEUF="" ; FICHE_NEUVE=""
+CONF="" ; CONF_NEUF="" ; FICHE_NEUVE="" ; ICONES=""
 
 menage() {                     # demonte la cible, supprime la photo
   trap - EXIT INT TERM
@@ -173,6 +173,10 @@ installe() {                   # s'installe dans la source, AVANT la photo
   if [ -n "$FICHE_NEUVE" ] ; then                # la commande "fiche" : mesurer une machine
     mkdir -p "$b/usr/local/bin" ; install -m 755 "$FICHE_NEUVE" "$b/usr/local/bin/fiche" || stop "installation de fiche"
   fi
+  if [ -n "$ICONES" ] ; then                     # les icones de l'utilisateur : elles voyagent aussi
+    mkdir -p "$b$D_ICONES" && tar -xJf "$ICONES" -C "$b$D_ICONES" --no-same-owner --wildcards '*.icns' &&
+      touch "$b$D_ICONES/pose" || echo "(note : $ICONES illisible, icones non posees)"
+  fi
   [ "$FUSION" = oui ] && session_fusion "$b"
   cat > "$b/usr/share/applications/cloner.desktop" <<'FIN'
 [Desktop Entry]
@@ -191,6 +195,7 @@ FIN
   done
   perso > "$b/root/personnaliser.sh" ; chmod 700 "$b/root/personnaliser.sh"
 }
+D_ICONES=/usr/local/share/fusion-2005
 plus_recent() {                # le plus recent des fichiers $2..., s'il l'est plus que $1 (l'installe)
   local pose=$1 f neuf="" ; shift
   for f ; do [ -f "$f" ] || continue ; { [ -n "$neuf" ] && [ ! "$f" -nt "$neuf" ] ; } || neuf=$f ; done
@@ -248,7 +253,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f11, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f12, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
@@ -256,7 +261,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f11 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f12 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -274,6 +279,11 @@ present() { for p ; do command -v "$p" && return ; done ; return 1 ; }     # le 
 icone() {                      # nom, et ce que Tiger fait ensuite
   a="$L/$1.app/Contents"
   mkdir -p "$a/MacOS" || return
+  i="/usr/local/share/fusion-2005/$1.icns" ; k=""          # son dessin, s'il y en a un (icones.txz)
+  if [ -f "$i" ] ; then
+    k="<key>CFBundleIconFile</key><string>icone.icns</string>"
+    cmp -s "$i" "$a/Resources/icone.icns" || { mkdir -p "$a/Resources" && cp "$i" "$a/Resources/icone.icns" && NEUVE=oui ; }
+  fi
   cat > "$a/Info.plist" <<FIN
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -283,11 +293,13 @@ icone() {                      # nom, et ce que Tiger fait ensuite
 <key>CFBundleName</key><string>$1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><string>1</string>
+$k
 </dict></plist>
 FIN
   printf '%s\n' '#!/bin/sh' "# Fusion-2005 : demande \"$1\" a Linux, qui regarde ce fichier chaque seconde." \
     ': > "${0%/*}/../demande.$$"' "$2" > "$a/MacOS/demander"
   chmod 755 "$a/MacOS/demander" ; rm -f "$a"/demande.*    # une demande d'hier ne compte plus
+  [ -n "$NEUVE" ] && touch "$L/$1.app" ; NEUVE=""          # le Finder relit alors l'application
 }
 demande() { set -- "$L/$1.app/Contents"/demande.* ; [ -e "$1" ] && rm -f "$@" ; }
 # Sous Trinity, Q4OS range les reglages des programmes dans ~/.configtde, et non ~/.config : sans
@@ -319,7 +331,7 @@ else echo "matchbox-window-manager absent : le plein ecran peut ne pas prendre t
 F=$(present firefox firefox-esr) ; T=$(present lxterminal x-terminal-emulator)
 S=$(sed -n 's/^extfs[2-8]\{0,1\} //p' "$R" | while IFS= read -r d ; do    # le premier dossier partage
       [ -d "$d" ] && [ -w "$d" ] && { printf '%s\n' "$d" ; break ; } ; done)
-L="$S/Applications Unix"        # un seul nom partout (ORCHESTRE 009) ; l'ancien dossier est renomme
+NEUVE="" ; L="$S/Applications Unix"        # un seul nom partout (ORCHESTRE 009) ; l'ancien dossier est renomme
 [ -n "$S" ] && [ -d "$S/Applications Linux" ] && [ ! -e "$L" ] && mv "$S/Applications Linux" "$L"
 if [ -n "$S" ] ; then
   [ -n "$F" ] && icone Firefox
@@ -378,7 +390,7 @@ echo "fin $(date '+%F %T')"
 FIN_SESSION
   cat > "$1/usr/local/bin/fusion-1999-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-1999-session (f11, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
+# fusion-1999-session (f12, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
 # ShapeShiftShaver (SSS, r94 ou plus) et Mac OS 9 seuls a l'ecran, sans bureau ni gestionnaire de
 # fenetres. Tout le clavier est au Mac ; les touches des lumieres sont au systeme (touches-mac).
 #   Eteindre dans Mac OS   : l'ordinateur s'eteint (SSS rend 0, et seulement dans ce cas).
@@ -387,7 +399,7 @@ FIN_SESSION
 #   Ctrl+Alt+virgule       : les reglages de SSS.
 # Ce qui s'est passe : ~/.fusion-1999-session.log
 exec > "$HOME/.fusion-1999-session.log" 2>&1
-echo "fusion-1999-session f11 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-1999-session f12 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 dit() {                        # le dire a l'ecran, puis rendre la main
   echo "$1"
   if command -v xmessage >/dev/null 2>&1 ; then xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion."
@@ -443,7 +455,7 @@ FIN_SESSION
 # Le menu de demarrage d'un Mac (touche alt) : un nom et une icone, pour voir sans hesiter une cle
 # ou un disque interne, et Linux, pas Mac OS. Dessines par outils/demarrage-mac.py ; l'idee et les
 # formats sont de TenLives (github.com/Jab-Bonstein/TenLives, licence MIT). Un echec n'arrete rien.
-enseigne() {                   # enseigne PARTITION-EFI-MONTEE cle|disque
+enseigne() {                   # enseigne PARTITION-EFI-MONTEE cle|disque [IMAGE.icns de l'utilisateur]
   local t f ; t=$(mktemp -d) || return ; mkdir -p "$1/EFI/BOOT"
   base64 -d <<'FIN_ENSEIGNE' | tar -xJ -C "$t" 2>/dev/null
 /Td6WFoAAATm1rRGAgAhARwAAAAQz1jM4Rf/LSxdADGbCM9q1JJkJ351HWi1vcc1q2gMRYEU3s+E
@@ -651,10 +663,40 @@ Xh+BTI/K65AR5szR9cCDvvjL86qwXCOyugC4/0SN7c6Df9ElGwhbycAkT5a4vgvZgjfKr8jQcHg0
 wvnlKWolkzqy6StH2tR745a8TpZ+PA4Gq0krrdoYnRaPNYsx3ZTIMcbRKd8eegwk0iO50P0BqGTS
 v1ghMPeXqYHSrIhUNncwAYZCUkth+VagAJ/2Fr/i1fZ4AAHIWoCwBABBEiYAscRn+wIAAAAABFla
 FIN_ENSEIGNE
+  [ -f "${3-}" ] && cp "$3" "$t/$2.icns"
   for f in disk_label disk_label_2x contentDetails ; do cp "$t/$2.$f" "$1/EFI/BOOT/.$f" ; done 2>/dev/null &&
     cp "$t/$2.contentDetails" "$1/EFI/BOOT/.disk_label.contentDetails" && cp "$t/$2.icns" "$1/.VolumeIcon.icns" ||
     echo "(note : nom et icone du menu de demarrage non poses ; la cle demarre quand meme, \"EFI Boot\")"
   rm -rf "$t"
+}
+# Le temoin : un systeme clone pose un fichier en demarrant et l'efface en s'eteignant. Un portable
+# qui DORT avec sa cle la croit inchangee au reveil (Linux garde un disque USB rebranche pour le
+# meme) : si on l'a recopiee entre-temps, il y ecrit ses vieilles donnees et la detruit (Alex, 1er janv.).
+TEMOIN=/var/lib/fusion-2005/en-marche
+temoin() {                     # temoin CLONE
+  local u=$1/etc/systemd/system ; mkdir -p "$u/multi-user.target.wants" "$1${TEMOIN%/*}" ; rm -f "$1$TEMOIN"
+  cat > "$u/fusion-temoin.service" <<FIN
+# Pose par le cloner de Fusion-2005 : dit au prochain clonage si ce systeme a ete bien eteint.
+[Unit]
+Description=Temoin de marche, lu par le cloner
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'echo "\$\$(cat /sys/class/dmi/id/product_name), \$\$(date "+%%F %%H:%%M")" > $TEMOIN ; sync'
+ExecStop=/bin/rm -f $TEMOIN
+[Install]
+WantedBy=multi-user.target
+FIN
+  ln -sfn ../fusion-temoin.service "$u/multi-user.target.wants/fusion-temoin.service"
+}
+mal_eteint() {                 # mal_eteint PARTITION -> ce que dit le temoin reste sur ce clone ; 2 : illisible
+  local m r=1 ; m=$(mktemp -d) || return 1
+  if mount -o ro,rescue=nologreplay,subvol=@ "$1" "$m" 2>/dev/null ||          # sans rien y ecrire
+     { findmnt -n -S "$1" >/dev/null && mount -o ro,subvol=@ "$1" "$m" 2>/dev/null ; } ; then
+    [ -f "$m$TEMOIN" ] && { head -c 100 "$m$TEMOIN" | tr -cd '[:print:]' ; r=0 ; }
+    umount "$m"
+  else r=2 ; fi
+  rmdir "$m" ; return $r
 }
 ferme() { [ -e "$1" ] && [ -z "$(find "$1" -maxdepth 0 -perm -o=r 2>/dev/null)" ] ; }   # les autres ne le lisent pas
 perso() { cat <<'FIN_PERSO'
@@ -785,6 +827,7 @@ MOI=$(readlink -f "$0") ; CONF=${SRC%/}/etc/cloner.conf
 CONF_NEUF=$(plus_recent "$CONF" "${MOI%/*}"/cloner*.conf)
 [ -n "$CONF_NEUF" ] && CONF=$CONF_NEUF
 FICHE_NEUVE=$(plus_recent "${SRC%/}/usr/local/bin/fiche" "${MOI%/*}"/fiche*.sh)
+ICONES=$(plus_recent "${SRC%/}$D_ICONES/pose" "${MOI%/*}"/icones*.txz)
 if [ -n "$FICHE_NEUVE" ] ; then                  # bien la notre, et entiere
   { grep -q '^# fiche\.sh - ' "$FICHE_NEUVE" && bash -n "$FICHE_NEUVE" 2>/dev/null ; } || FICHE_NEUVE=""
 fi
@@ -977,6 +1020,7 @@ if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle
   p=$(paquets_manquants "${SRC%/}")
   [ -n "$p" ] && echo "          A installer ici, par apt (moins de 400 Ko) : $p"
 fi
+[ -n "$ICONES" ] && echo " Icones : $ICONES"
 if [ -n "$FICHE_NEUVE" ] ; then echo " Fiche  : la commande \"fiche\" sera posee ($FICHE_NEUVE)"
 elif [ ! -x "${SRC%/}/usr/local/bin/fiche" ] ; then
   echo " Fiche  : absente (mettre fiche.sh a cote de cloner.sh pour l'avoir sur le clone)" ; fi
@@ -991,6 +1035,17 @@ case "$A" in
   C) echo " Action : la partition LINUX est effacee, macOS est garde" ; MOT=OUI ;;
   T) echo " Action : TOUT ce disque est EFFACE" ; MOT=EFFACER ;;
 esac
+P=$(trouve "$D" LABEL MASTER_ROOT)
+if [ -n "$P" ] ; then
+  r=$(mal_eteint "$P") ; rc=$?
+  if [ $rc = 2 ] && [ "$A" = M ] ; then
+    stop "ce clone est illisible (abime ?) : le refaire en entier, choix T (cle) ou C (disque interne)"
+  elif [ $rc = 0 ] ; then
+    echo ; echo " ATTENTION : ce clone n'a pas ete eteint proprement. Derniere machine : $r."
+    echo "          Si elle DORT (capot ferme), elle detruira ce disque a son reveil : l'eteindre d'abord."
+    read -r -p "Cette machine est-elle bien ETEINTE, ou redemarree depuis ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
+  fi
+fi
 if [ "${SANS:-}" = oui ] ; then  # f8 ne faisait que le dire : la ligne passait inapercue (Alex, 30 dec.)
   read -r -p "Faire ce clone SANS dossier partage dans Tiger ? o/n [n] : " r ; [ "$r" = o ] || stop "abandon"
 fi
@@ -1109,7 +1164,11 @@ if [ -z "$ESSAI" ] ; then
   cp "$DEST/boot/efi/EFI/debian/grub.cfg" "$DEST/boot/efi/EFI/BOOT/grub.cfg"
 elif [ "$MODE" = w ] ; then allege "$DEST"
 fi
-if [ -n "$USB" ] ; then enseigne "$DEST/boot/efi" cle ; else enseigne "$DEST/boot/efi" disque ; fi
+temoin "$DEST"
+if [ -n "$USB" ] ; then
+  go=64 ; [ "$(lsblk -dnbo SIZE "$D")" -gt 90000000000 ] && go=128
+  enseigne "$DEST/boot/efi" cle "$DEST$D_ICONES/cle-$go.icns"
+else enseigne "$DEST/boot/efi" disque ; fi
 
 [ -x "$DEST/usr/local/sbin/cloner" ] && [ -x "$DEST/root/personnaliser.sh" ] ||
   stop "les scripts manquent dans le clone"
