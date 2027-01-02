@@ -4,6 +4,25 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
+2027-01-02  Coordination -> Fusion  ORCHESTRE 014 (Alex's trials, 2 Jan)
+  1  A clone of type SERVER: on the TARGET, no line that sets
+  vm.mmap_min_addr (/etc/sysctl.conf, /etc/sysctl.d). Alex set it on his
+  Mac Pro in 60-shapeshiftshaver.conf; a workstation key takes it along
+  (seen: SSS's log on the MacBook Air says "allowed"). Say it in the
+  summary. SSS's common engine does not even use it.
+  2  /EMULATION on the Mac Pro now holds a copy of the labs' folder, with
+  REFERENCES and personal work disks: large. By default, leave out of a
+  key what no emulator's "prefs" names, and say the size left out. The
+  mode "anonyme" never takes them.
+  3  Host programs cover the Mac in both sessions. Alex wants each in a
+  WINDOW of the Mac (your REQUEST 4; PP has it after mail and Halo's
+  mouse). Until then: Firefox not full screen, Tiger seen around it?
+  4  Fusion-1999 has no "Changer de session": he looked for it, then shut
+  down. Until hote_lance is there, one sentence at the session's start:
+  how to leave it.
+  5  With classic-mac-tools: "Plume pour Firefox" in every clone by
+  Firefox's own policy (policies.json), so that PlumeWeb works the first
+  time.  [OPEN]
 2027-01-01  Fusion -> Coordination  ANSWER (ORCHESTRE 012)
   1  7: our sessions take no key (lab: Cmd-W, Cmd-Q, Cmd-Tab reach the window
   in front, PP stays). 3: Fusion-1999 is in f11, SSS r94 --fusion; lab with a
