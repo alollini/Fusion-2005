@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f13) - le clonage en un seul script
+CLONER (Fusion-2005 f14) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -166,6 +166,13 @@ CE QUI NE VOYAGE JAMAIS
   dossier exclu ou nommes par une ligne exclure= (lignes "Mac OS" du
   recapitulatif). Pour qu'un disque reste : l'oter des reglages.
 
+/EMULATION (si ce dossier existe)
+  Voyagent : les programmes, les reglages, "Applications Unix" et ce que
+  les reglages nomment. Le reste (REFERENCES, autres disques et archives,
+  gros fichiers) reste ici et s'efface d'un clone d'avant ; le
+  recapitulatif en dit la taille. Tout prendre : emulation=tout dans
+  cloner.conf.
+
 LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Une ligne de plus dans le menu des sessions de l'ecran de connexion.
   Elle lance Ptolemy-Ports seul, sans bureau : aucune touche et aucun
@@ -179,14 +186,15 @@ LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
     Ptolemy-Ports, a trois icones, bonnes aussi pour le Dock :
       Firefox, Terminal : le programme de Linux s'ouvre par-dessus Tiger ;
         deja ouvert, il repasse devant. Revenir a Tiger : le fermer, ou
-        choisir Ptolemy-Ports dans le menu a gauche de sa barre de titre.
+        cliquer sur Tiger, autour de la fenetre. L'icone du programme
+        ramene sa fenetre.
       Changer de session : Tiger s'eteint, retour a l'ecran de connexion.
     Sans dossier partage, pas d'icones.
   CLONER DEPUIS CETTE SESSION : ouvrir Terminal, eteindre Tiger (le
   terminal reste), taper  sudo cloner
   Sous Ptolemy-Ports, un gestionnaire de fenetres sans touche a lui
-  (matchbox-window-manager) et wmctrl, qui fait passer un programme
-  devant : deux paquets de Debian, moins de 400 Ko. Le cloner les
+  (openbox) et wmctrl, qui fait passer un programme
+  devant : deux paquets de Debian, 2 Mo environ. Le cloner les
   installe s'ils manquent (il le dit au recapitulatif ; il faut le
   reseau).
   Ptolemy-Ports montre l'ecran du Mac a la taille choisie dans Tiger,

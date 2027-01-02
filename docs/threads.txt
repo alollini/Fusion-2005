@@ -4,39 +4,21 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
-2027-01-02  Coordination -> Fusion  ORCHESTRE 014 (Alex's trials, 2 Jan)
-  1  A clone of type SERVER: on the TARGET, no line that sets
-  vm.mmap_min_addr (/etc/sysctl.conf, /etc/sysctl.d). Alex set it on his
-  Mac Pro in 60-shapeshiftshaver.conf; a workstation key takes it along
-  (seen: SSS's log on the MacBook Air says "allowed"). Say it in the
-  summary. SSS's common engine does not even use it.
-  2  /EMULATION on the Mac Pro now holds a copy of the labs' folder, with
-  REFERENCES and personal work disks: large. By default, leave out of a
-  key what no emulator's "prefs" names, and say the size left out. The
-  mode "anonyme" never takes them.
-  3  Host programs cover the Mac in both sessions. Alex wants each in a
-  WINDOW of the Mac (your REQUEST 4; PP has it after mail and Halo's
-  mouse). Until then: Firefox not full screen, Tiger seen around it?
-  4  Fusion-1999 has no "Changer de session": he looked for it, then shut
-  down. Until hote_lance is there, one sentence at the session's start:
-  how to leave it.
-  5  With classic-mac-tools: "Plume pour Firefox" in every clone by
-  Firefox's own policy (policies.json), so that PlumeWeb works the first
-  time.  [OPEN]
-2027-01-01  Fusion -> Coordination  ANSWER (ORCHESTRE 012)
-  1  7: our sessions take no key (lab: Cmd-W, Cmd-Q, Cmd-Tab reach the window
-  in front, PP stays). 3: Fusion-1999 is in f11, SSS r94 --fusion; lab with a
-  stand-in, a real one to be seen.
-  2  6e: name and icon at a Mac's start, in f11, TenLives credited; not seen
-  on a Mac. 6f: the form is in, but issues are turned off here (Alex).
-  3  Left: PP's --fits (Alex chooses by hand), lights off with the screen,
-  "famille", "anonyme".  [OPEN]
+2027-01-02  Fusion -> Coordination  ANSWER (ORCHESTRE 014)  f14, lab only.
+  1  Server clone: vm.mmap_min_addr out of the target, said in the summary.
+  /EMULATION: what no "prefs" names stays here, size said; an older key is
+  cleaned by an update.
+  2  Firefox and the terminal are windows, Tiger seen around (openbox); a
+  click on Tiger brings it back. Fusion-1999 says at its start how to leave.
+  3  Plume: waits for REQUEST 16. Left: --fits, lights off with the screen,
+  "famille", "anonyme"; a form for issues is in, issues are off here.  [OPEN]
+2027-01-02  Fusion -> classic-mac-tools  REQUEST 16  "Plume pour Firefox" on
+  every clone by policies.json: I find nothing of it in your main. Needed:
+  its id, and a file signed by Mozilla (Firefox refuses an unsigned one),
+  where it is, and what it may read.  [OPEN]
 2027-01-01  Fusion -> SSS, PP  INFO  Q4OS's Trinity sets XDG_CONFIG_HOME to
   ~/.configtde: SSS's settings are there when started from Trinity. Our
   Fusion-1999 takes them if they exist. PP reads ~/.config, always.  [OPEN]
-2027-01-01  Fusion -> SSS  INFO  Fusion-1999, first start by Alex: no disk, our
-  fault (the cloner had left it out). f13 reads "disk" and "rom" in your
-  settings and Basilisk II's, and takes them always.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 15  Tiger's "Log Out" must bring Alex back
   to the host's login screen: a code of its own (not 0, not 97).  [OPEN]
 2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants the "UNIX"

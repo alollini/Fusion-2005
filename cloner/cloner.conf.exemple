@@ -32,3 +32,6 @@
 # oui : ajoute a l'ecran de connexion la session "Fusion-2005" (essai) :
 # Ptolemy-Ports seul a l'ecran, sans bureau.
 #fusion=oui
+
+# Tout /EMULATION dans le clone, meme ce qu'aucun reglage ne nomme (gros).
+#emulation=tout

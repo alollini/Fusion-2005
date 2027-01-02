@@ -657,6 +657,28 @@ A place for Linux beside macOS (Alex, 1 Jan 2027): cloner/preparer-mac.sh,
   words of tmutil, pmset and fdesetup on each system; writing on LINUX
   (macOS may ask leave for the Terminal).
 
+Windows over Tiger (ORCHESTRE 014, 3; f14). Openbox, with a file of ours
+  (/usr/local/share/fusion-2005/openbox.xml): PP fills the screen,
+  Firefox opens at 85 % in the middle, the terminal at its own size. A
+  click on Tiger brings it in front, the program's icon brings the window
+  back. No key for openbox. Why not matchbox any more: it gives every
+  window the whole screen, by design. The price: 1.3 MB, a file of
+  rules, and its line at the login screen, which dpkg-divert puts aside.
+  Without openbox, matchbox as before. Lab, PP p10 on 1440x900: dga/0/0,
+  dga/1280/720 and win/1024/768 all fill the screen; raise, fold,
+  close; Cmd-W, Cmd-Q, Alt-Tab, Alt-F4 change nothing. NOT seen: a real
+  Firefox, a real screen, PP p17. Tiger and its windows are still ONE
+  window for Linux: Expose and Cmd-Tab wait for REQUEST 4.
+
+/EMULATION in a clone (ORCHESTRE 014, 2; f14). Goes: in the folders of the
+  three emulators, all but disks, archives and files above 200 MB; these
+  go too when a "prefs" names them (disk, rom, extfs), wherever they are
+  in /EMULATION; and "Applications Unix". Stays: the rest, REFERENCES
+  first. The rules are rsync's "hide", not "exclude": what an older key
+  had of it is erased by an update. cloner.conf: emulation=tout.
+  Lab: names with spaces and brackets, a named disk in REFERENCES,
+  update after a full copy, "/" as the source.
+
 The builder (Alex): one program, perhaps in a terminal, that makes the
   key from A to Z from the Mac Pro 2013 under Q4OS: the system, PP, the
   Tiger disk, Firefox with its passwords, the Wi-Fi connections, the
@@ -854,6 +876,16 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2027-01-02  f14, ORCHESTRE 014 (Alex's trials of 2 Jan). f13 is released.
+            Seen by Alex with f13 (SSS's and Coordination's mailboxes):
+            Fusion-1999 starts on the MacBook Air, battery seen, lights
+            follow keys and mains; he found no way to change session.
+            1 a server clone: the lines vm.mmap_min_addr are commented
+            out on the target (the source keeps them; personnaliser
+            does it too for the role "s"). 2 /EMULATION sorted, section
+            4. 3 openbox in place of matchbox, section 4. 4 Fusion-1999
+            says for 6 s, or until Return, how to leave it. 5 "Plume pour
+            Firefox": asked (REQUEST 16); nothing written. Lab only.
 2027-01-01  f13, before its release: the head of cloner.sh still said "f8"
             (since f8; Alex opened the installed command and took it for
             an old one). The version is in one line now, the summary

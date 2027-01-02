@@ -17,10 +17,10 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f13
+VERSION=f14
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
-DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; VIDE="" ; PHOTO=
+DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; EMU=$(mktemp) ; RESTE=$(mktemp) ; VIDE="" ; PHOTO=
 T_EFI=c12a7328-f81f-11d2-ba4b-00a0c93ec93b      # types de partition GPT
 T_BIOS=21686148-6449-6e6f-744e-656564454649
 T_LINUX=0fc63daf-8483-4772-8e79-3d69d8477de4
@@ -30,13 +30,13 @@ WEB=/var/www/html              # dossier du site web
 FUSION=non                     # oui : ajoute la session sans bureau "Fusion-2005" (essai)
 EXCLUS=() ; EXCLUS_S=() ; EXCLUS_P=()     # a ne pas copier : toujours, serveur, poste
 GARDER=()                      # dossiers a copier quand meme, dans un dossier exclu (cloner.conf)
-CONF="" ; CONF_NEUF="" ; FICHE_NEUVE="" ; ICONES=""
+CONF="" ; CONF_NEUF="" ; FICHE_NEUVE="" ; ICONES="" ; EMUL=""
 
 menage() {                     # demonte la cible, supprime la photo
   trap - EXIT INT TERM
   mountpoint -q "$DEST" && umount -R "$DEST"
   [ -n "$PHOTO" ] && [ -d "$PHOTO" ] && btrfs subvolume delete "$PHOTO" >/dev/null
-  rmdir "$DEST" 2>/dev/null ; rm -f "$EXC" "$EXC2" "$TIG" "$LST"
+  rmdir "$DEST" 2>/dev/null ; rm -f "$EXC" "$EXC2" "$EMU" "$EMU.noms" "$RESTE" "$TIG" "$LST"
   [ -n "$VIDE" ] && rmdir "$VIDE" 2>/dev/null
 }
 fin()   { menage ; echo ; read -r -p "Appuyez sur Entree pour fermer. " _ ; exit "$1" ; }
@@ -65,6 +65,7 @@ lire_conf() {                  # lire_conf FICHIER : lignes cle=valeur, rien n'e
       ''|'#'*) continue ;;
       serveur) SERVEUR=$v ;;
       fusion) FUSION=$v ;;
+      emulation) EMUL=$v ;;
       utilisateur) [[ $v =~ ^[a-z][a-z0-9_-]{0,30}$ ]] || stop "cloner.conf : utilisateur=$v refuse" ;;
       site) [[ $v == /?*/?* ]] ||                # "/srv" exclurait "/*" : un clone poste vide
               stop "cloner.conf : site=$v : il faut deux niveaux au moins, comme /var/www/html"
@@ -118,6 +119,31 @@ disques_9() {                  # "emulateur|fichier" : disques Mac et ROM que no
       printf '%s|%s\n' "$e${n:+, demarrage}" "$d"
     done
   done | sort -u
+}
+# /EMULATION (ORCHESTRE 014) : des references et des disques personnels, des dizaines de Go. Voyagent les
+# programmes, les reglages, la liste "Applications Unix" et ce que nomment les reglages ; le reste
+# reste ici, et s'efface d'un clone d'avant ("H" : cache a la copie, mais pas protege sur la cible).
+tri_emulation() {              # ecrit les regles de rsync dans $EMU, et "octets|chemin" de ce qui reste ici dans $RESTE
+  local s=${SRC%/} d a x n dedans ; : > "$EMU" ; : > "$RESTE"
+  [ "$EMUL" != tout ] && [ -d "$s/EMULATION" ] || return 0
+  { disques_pp ; disques_9 ; partages ; } | sed 's/^[^/]*|//' | while IFS= read -r d ; do
+    printf '%s\n' "$d" ; x=$(realpath -e -- "$s$d" 2>/dev/null) && printf '%s\n' "${x#"$s"}" ; done |
+    grep '^/EMULATION/.' | sort -u > "$EMU.noms"
+  while IFS= read -r d ; do a=""
+    while IFS= read -r x ; do [ -n "$x" ] && { a="$a/$x" ; echo "+ $(motif "$a")" ; } ; done <<< "${d//\//$'\n'}"
+    echo "+ $(motif "$d")/**"
+  done < "$EMU.noms" > "$EMU"
+  { find "$s/EMULATION" -mindepth 1 -maxdepth 1 ! -name "Applications Unix" ! -name 'Basilisk*' \
+      ! -name ShapeShiftShaver ! -name Ptolemy-Ports
+    find "$s"/EMULATION/{Basilisk*,ShapeShiftShaver,Ptolemy-Ports} -mindepth 1 \( -type f -size +200M -o -iregex \
+      '.*\.\(dsk\|img\|image\|iso\|toast\|cdr\|dmg\|smi.*\|sitx?\|zip\|7z\|tgz\|tar.*\|hfv\|hda\|hdf\|sparsebundle\|sparseimage\)' \) -prune -print
+  } 2>/dev/null | while IFS= read -r x ; do d=${x#"$s"}
+    grep -qxF -- "$d" "$EMU.noms" && continue
+    n=$(du -sxb "$x" | cut -f1) ; dedans=""
+    while IFS= read -r a ; do case "$a" in "$d"/*) dedans=oui ; n=$((n - $(du -sxb "$s$a" 2>/dev/null | cut -f1 || echo 0))) ;; esac ; done < "$EMU.noms"
+    if [ -n "$dedans" ] ; then echo "H $(motif "$d")/**" ; else echo "H $(motif "$d")" ; fi >> "$EMU"
+    echo "$n|$d" >> "$RESTE"
+  done
 }
 historique_de() {              # /x/Tiger.sparsebundle -> /x/Tiger history (ports/history.c de PP)
   case "${1##*/}" in *.*) echo "${1%.*} history" ;; *) echo "$1 history" ;; esac
@@ -262,15 +288,15 @@ FIN
     echo "(note : smartctl non pose, reseau ? Le clone est bon sans lui)"
   rm -f "$d/usr/sbin/policy-rc.d"
 }
-paquets_manquants() {          # matchbox : le plein ecran ; wmctrl : un programme deja ouvert passe devant
-  local p m="" ; for p in matchbox-window-manager wmctrl ; do [ -x "$1/usr/bin/$p" ] || m="$m $p" ; done
+paquets_manquants() {          # openbox : plein ecran et fenetres ; wmctrl : un programme deja ouvert passe devant
+  local p m="" ; for p in openbox wmctrl ; do [ -x "$1/usr/bin/$p" ] || m="$m $p" ; done
   echo "${m# }"
 }
 session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports seul a l'ecran
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f13, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f14, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
@@ -278,7 +304,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f13 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f14 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -335,15 +361,15 @@ elif [ -z "$D" ] || [ ! -e "$D" ] ; then
 fi
 
 # --- Un gestionnaire de fenetres : le plein ecran de PP se demande a lui (sans lui, une
-# image reduite au milieu du noir : Alex, f3). matchbox : chaque fenetre prend tout l'ecran ;
-# "-kbdconfig /dev/null" : aucune touche pour lui (seize sinon). PP en plein ecran : les
-# programmes de Linux ont une barre de titre, a gauche la liste des fenetres (revenir a
-# Tiger sans fermer), a droite la fermeture. PP en fenetre : pas de barre, il l'aurait aussi.
-case $(sed -n 's/^screen //p' "$R" | tail -1) in dga/*) B=yes ;; *) B=no ;; esac
-G=""
-if command -v matchbox-window-manager >/dev/null 2>&1 ; then
+# image reduite au milieu du noir : Alex, f3). openbox, avec nos regles a nous : PP prend tout
+# l'ecran ; Firefox et le terminal sont des fenetres, Tiger se voit autour (Alex, 2 janv.). Un clic
+# sur Tiger le ramene devant ; l'icone du programme ramene sa fenetre. Aucune touche pour lui.
+G="" ; O=/usr/local/share/fusion-2005/openbox.xml
+if command -v openbox >/dev/null 2>&1 && [ -f $O ] ; then openbox --config-file $O --sm-disable & G=$!
+elif command -v matchbox-window-manager >/dev/null 2>&1 ; then       # avant f14 : tout en plein ecran
+  case $(sed -n 's/^screen //p' "$R" | tail -1) in dga/*) B=yes ;; *) B=no ;; esac
   matchbox-window-manager -use_titlebar $B -kbdconfig /dev/null & G=$!
-else echo "matchbox-window-manager absent : le plein ecran peut ne pas prendre tout l'ecran" ; fi
+else echo "openbox absent : le plein ecran peut ne pas prendre tout l'ecran" ; fi
 
 F=$(present firefox firefox-esr) ; T=$(present lxterminal x-terminal-emulator)
 S=$(sed -n 's/^extfs[2-8]\{0,1\} //p' "$R" | while IFS= read -r d ; do    # le premier dossier partage
@@ -405,9 +431,38 @@ fi
 [ -n "$G" ] && kill "$G" 2>/dev/null
 echo "fin $(date '+%F %T')"
 FIN_SESSION
+  mkdir -p "$1$D_ICONES"
+  cat > "$1$D_ICONES/openbox.xml" <<'FIN_OPENBOX'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+<focus><focusNew>yes</focusNew><followMouse>no</followMouse><focusLast>yes</focusLast><raiseOnFocus>no</raiseOnFocus></focus>
+<placement><policy>Smart</policy><center>yes</center></placement>
+<theme><name>Clearlooks</name><titleLayout>CIL</titleLayout><keepBorder>yes</keepBorder></theme>
+<desktops><number>1</number><popupTime>0</popupTime></desktops>
+<resize><drawContents>yes</drawContents><popupShow>Never</popupShow></resize>
+<keyboard></keyboard>
+<mouse><dragThreshold>3</dragThreshold><doubleClickTime>400</doubleClickTime><screenEdgeWarpTime>0</screenEdgeWarpTime><screenEdgeWarpMouse>false</screenEdgeWarpMouse>
+<context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind></context>
+<context name="Titlebar"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind><mousebind button="Left" action="Drag"><action name="Move"/></mousebind></context>
+<context name="Top"><mousebind button="Left" action="Drag"><action name="Resize"><edge>top</edge></action></mousebind></context>
+<context name="Left"><mousebind button="Left" action="Drag"><action name="Resize"><edge>left</edge></action></mousebind></context>
+<context name="Right"><mousebind button="Left" action="Drag"><action name="Resize"><edge>right</edge></action></mousebind></context>
+<context name="Bottom"><mousebind button="Left" action="Drag"><action name="Resize"><edge>bottom</edge></action></mousebind></context>
+<context name="BLCorner"><mousebind button="Left" action="Drag"><action name="Resize"/></mousebind></context>
+<context name="BRCorner"><mousebind button="Left" action="Drag"><action name="Resize"/></mousebind></context>
+<context name="Close"><mousebind button="Left" action="Click"><action name="Close"/></mousebind></context>
+<context name="Iconify"><mousebind button="Left" action="Click"><action name="Iconify"/></mousebind></context>
+</mouse>
+<applications>
+<application class="ptolemy*"><decor>no</decor><maximized>yes</maximized></application>
+<application type="normal" class="firefox*"><maximized>no</maximized><fullscreen>no</fullscreen><size><width>85%</width><height>85%</height></size><position force="yes"><x>center</x><y>center</y></position></application>
+<application type="normal" class="Lxterminal"><maximized>no</maximized></application>
+</applications>
+</openbox_config>
+FIN_OPENBOX
   cat > "$1/usr/local/bin/fusion-1999-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-1999-session (f13, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
+# fusion-1999-session (f14, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
 # ShapeShiftShaver (SSS, r94 ou plus) et Mac OS 9 seuls a l'ecran, sans bureau ni gestionnaire de
 # fenetres. Tout le clavier est au Mac ; les touches des lumieres sont au systeme (touches-mac).
 #   Eteindre dans Mac OS   : l'ordinateur s'eteint (SSS rend 0, et seulement dans ce cas).
@@ -416,7 +471,7 @@ FIN_SESSION
 #   Ctrl+Alt+virgule       : les reglages de SSS.
 # Ce qui s'est passe : ~/.fusion-1999-session.log
 exec > "$HOME/.fusion-1999-session.log" 2>&1
-echo "fusion-1999-session f13 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-1999-session f14 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 dit() {                        # le dire a l'ecran, puis rendre la main
   echo "$1"
   if command -v xmessage >/dev/null 2>&1 ; then xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion."
@@ -432,6 +487,11 @@ for R in "$HOME/.local/share/ShapeShiftShaver/prefs" "$HOME/.shapeshiftshaver_pr
          "${XDG_CONFIG_HOME:-$HOME/.config}/ShapeShiftShaver/prefs" ; do [ -f "$R" ] && break ; done
 D=$(sed -n 's/^disk \*\{0,1\}//p' "$R" 2>/dev/null | head -1) ; echo "reglages : $R ; disque : $D"
 case "$D" in /*) [ -e "$D" ] || { dit "Le disque Mac OS 9 manque : $D. A regler dans une session Trinity." ; exit ; } ;; esac
+# Mac OS 9 n'a pas encore l'icone "Changer de session" : le dire avant (ORCHESTRE 014).
+command -v xmessage >/dev/null 2>&1 && xmessage -center -timeout 6 -buttons "Continuer:0" -default Continuer "
+  Pour changer de session :  Ctrl + Alt + Echap   (enregistrez d'abord).
+  Pour eteindre l'ordinateur :  menu Special, Eteindre.
+"
 "$S" --fusion ; C=$?
 echo "$(date +%T) ShapeShiftShaver a rendu $C"
 if [ $C = 0 ] ; then
@@ -457,6 +517,8 @@ FIN_SESSION
       # shellcheck disable=SC2086
       DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $p ||
         stop "paquets non installes (reseau ?). A la main :  sudo apt install $p  puis relancer"
+      # openbox arrive ici avec nous : sa propre ligne n'a rien a faire a l'ecran de connexion
+      case "$p" in *openbox*) dpkg-divert --local --rename --quiet --add /usr/share/xsessions/openbox.desktop ;; esac
     else echo "(essai : $p absent de la source, non installe)" ; fi
   fi
   for d in "$1/usr/share/xsessions" "$1/opt/trinity/share/apps/tdm/sessions" ; do
@@ -691,6 +753,13 @@ FIN_ENSEIGNE
     echo "(note : nom et icone du menu de demarrage non poses ; la cle demarre quand meme, \"EFI Boot\")"
   rm -rf "$t"
 }
+# Un serveur garde la protection de l'adresse 0 (ORCHESTRE 014) : un poste a pu l'ouvrir pour SSS.
+MMAP='^[[:space:]]*-?vm[./]mmap_min_addr[[:space:]]*='
+regle_mmap() { grep -lE "$MMAP" "$1"/etc/sysctl.conf "$1"/etc/sysctl.d/*.conf 2>/dev/null ; }
+sans_mmap() {                  # sans_mmap CLONE
+  local f ; while IFS= read -r f ; do [ -L "$f" ] || sed -i -E "s|$MMAP|# ote par le cloner (serveur) : &|" "$f" ; done < <(regle_mmap "$1")
+  [ -z "$(regle_mmap "$1")" ] || stop "vm.mmap_min_addr reste regle sur le clone serveur"
+}
 # Le temoin : un systeme clone pose un fichier en demarrant et l'efface en s'eteignant. Un portable
 # qui DORT avec sa cle la croit inchangee au reveil (Linux garde un disque USB rebranche pour le
 # meme) : si on l'a recopiee entre-temps, il y ecrit ses vieilles donnees et la detruit (Alex, 1er janv.).
@@ -817,6 +886,10 @@ for s in $SERVICES; do
   if [ "$ROLE" = "p" ]; then systemctl disable "$s" >/dev/null 2>&1
   else systemctl enable "$s" >/dev/null 2>&1; fi
 done
+
+if [ "$ROLE" = s ]; then    # un serveur garde la protection de l'adresse 0
+  sed -i -E 's|^[[:space:]]*-?vm[./]mmap_min_addr[[:space:]]*=|# ote (serveur) : &|' $(find /etc/sysctl.conf /etc/sysctl.d -type f 2>/dev/null)
+fi
 
 # --- 7. Controle : on affiche, on ne suppose pas ----------------------------
 echo
@@ -958,12 +1031,13 @@ printf '%s\n' "${TOUS[@]}" > "$EXC"
 for d in "${GARDER[@]}" ; do ajoute "$d" cloner.conf ; done
 while IFS='|' read -r e d ; do ajoute "$d" "dossier partage de $e" ; done < <(partages)
 NEUF=() ; while IFS= read -r d ; do NEUF+=("$d") ; done < <([ "$FUSION" = oui ] && disques_9)
+tri_emulation
 cat "$TIG" > "$LST" ; [ ${#NEUF[@]} -gt 0 ] && printf '%s\n' "${NEUF[@]#*|}" >> "$LST"
 [ ${#CAND[@]} -gt 0 ] && printf '%s\n' "${CAND[@]}" >> "$LST"
 
 # --- 4. Mesure, AVANT toute ecriture (pour M aussi) --------------------------
 titre "Mesure de ce qu'il faut copier (rien n'est modifie ; une minute ou deux)"
-RS="rsync -axHAXS --numeric-ids --delete --exclude-from=$EXC"
+RS="rsync -axHAXS --numeric-ids --delete --filter=._$EMU --exclude-from=$EXC"
 VIDE=$(mktemp -d) || stop "dossier temporaire"
 R=$($RS -8 --dry-run --stats --out-format='%n' "${SRC%/}/" "$VIDE/" 2>/dev/null |
   awk -v liste="$LST" '
@@ -1050,9 +1124,16 @@ fi
 titre "Recapitulatif"
 echo " Cible  : $D  $(lsblk -dno SIZE,MODEL "$D" | tr -s ' ')"
 echo " Clone  : $GENRE"
+[ "$SITE" = o ] && [ -n "$(regle_mmap "${SRC%/}")" ] &&
+  echo " Surete : la ligne vm.mmap_min_addr de ce poste est otee du clone (serveur)."
 [ "$MODE" = w ] && echo " Mode   : workstation (services masques et GRUB cache, sur la cle seulement)"
 echo " Taille : $(go "$BESOIN") a copier, $(go "$PLACE") sur la cible"
 printf '%s\n' "${TIGRE[@]}"
+if [ -s "$RESTE" ] ; then
+  echo " Reste ici : $(go "$(awk -F'|' '{ n += $1 } END { printf "%d", n }' "$RESTE")") de /EMULATION, qu'aucun reglage ne nomme ; les plus gros :"
+  sort -t'|' -k1,1nr "$RESTE" | head -5 | while IFS='|' read -r n x ; do echo "          $x ($(go "$n"))" ; done
+  echo "          (tout prendre : une ligne emulation=tout dans cloner.conf)"
+fi
 [ ${#L9[@]} -gt 0 ] && printf '%s\n' "${L9[@]}"
 [ ${#LIGNES[@]} -gt 0 ] && printf '%s\n' "${LIGNES[@]}"
 if [ "$FUSION" = oui ] && [ "$NPP" = 0 ] ; then
@@ -1067,7 +1148,7 @@ if [ "$FUSION" = oui ] ; then  # la session posee la fois d'avant se lisait-elle
     echo "          ShapeShiftShaver n'est pas installe ici : \"Fusion-1999\" le dira et rendra la main."
   ferme "$f" && echo "          Son fichier est FERME a l'utilisateur (droits $(stat -c %a "$f")) : il sera rouvert."
   p=$(paquets_manquants "${SRC%/}")
-  [ -n "$p" ] && echo "          A installer ici, par apt (moins de 400 Ko) : $p"
+  [ -n "$p" ] && echo "          A installer ici, par apt (2 Mo environ) : $p"
 fi
 p=$(sed -n 's/^VERSION=\(f[0-9]*\).*/\1/p' "${SRC%/}/usr/local/sbin/cloner" 2>/dev/null | head -1)
 [ "$p" = "$VERSION" ] || echo " Commande \"cloner\" et icone du bureau : ${p:-absentes} ici ; $VERSION des que le mot est tape."
@@ -1232,6 +1313,7 @@ if [ -z "$ESSAI" ] ; then
   cp "$DEST/boot/efi/EFI/debian/grub.cfg" "$DEST/boot/efi/EFI/BOOT/grub.cfg"
 elif [ "$MODE" = w ] ; then allege "$DEST"
 fi
+[ "$SITE" = o ] && sans_mmap "$DEST"
 temoin "$DEST"
 if [ -n "$USB" ] ; then
   go=64 ; [ "$(lsblk -dnbo SIZE "$D")" -gt 90000000000 ] && go=128
