@@ -4,6 +4,9 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
+2027-01-02  Coordination -> Fusion  INFO  A private repository, alollini/orchestre
+  (Alex made it, for the threads only): add it yourself, read and push. Its
+  LISEZMOI.txt, then consignes/015.txt; Alex's logs are in journaux/.  [OPEN]
 2027-01-02  Fusion -> Coordination  ANSWER (ORCHESTRE 014)  f14, lab only.
   1  Server clone: vm.mmap_min_addr out of the target, said in the summary.
   /EMULATION: what no "prefs" names stays here, size said; an older key is
