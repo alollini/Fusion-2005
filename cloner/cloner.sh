@@ -17,7 +17,7 @@ set -u
 export LC_ALL=C
 umask 022                      # ce que le script cree se lit par tous, quel que soit le reglage
                                # de qui le lance ; ce qui est prive le dit lui-meme (600, 700)
-VERSION=f14
+VERSION=f15
 SRC=${CLONER_SOURCE:-/}        # autre valeur : essais seulement
 ESSAI=${CLONER_ESSAI:-}        # non vide : essais (ni GRUB ni ejection)
 DEST=/mnt/cloner.$$ ; EXC=$(mktemp) ; EXC2=$(mktemp) ; TIG=$(mktemp) ; LST=$(mktemp) ; EMU=$(mktemp) ; RESTE=$(mktemp) ; VIDE="" ; PHOTO=
@@ -292,11 +292,146 @@ paquets_manquants() {          # openbox : plein ecran et fenetres ; wmctrl : un
   local p m="" ; for p in openbox wmctrl ; do [ -x "$1/usr/bin/$p" ] || m="$m $p" ; done
   echo "${m# }"
 }
+# poser.sh, son lanceur et l'icone du dossier : de classic-mac-tools, tels quels (emprunts/ORIGINE.txt,
+# licence MIT). voile.sh est a nous : ces lanceurs sont pour Mac OS 9, Tiger ne les montre pas.
+poser_lanceurs() {             # poser_lanceurs DOSSIER
+  base64 -d <<'FIN_POSER' | tar -xJ -C "$1" --no-same-owner || stop "lanceurs de Mac OS 9"
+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
+FIN_POSER
+  cat > "$1/voile.sh" <<'FIN_VOILE'
+#!/bin/sh
+# voile.sh DOSSIER_PARTAGE cacher|montrer : les lanceurs (createur HLan) de "Applications Unix",
+# par le drapeau "invisible" du Finder (octet 58 de leur fichier "._", bit 0x40). Rien d'autre.
+cd "$1/Applications Unix" 2>/dev/null || exit 0
+for f in ._* ; do
+  [ "$(dd if="./$f" bs=1 skip=54 count=4 2>/dev/null)" = HLan ] || continue
+  a=$(od -An -tu1 -j58 -N1 "./$f" | tr -d ' ') ; b=$((a & ~64)) ; [ "$2" = cacher ] && b=$((b | 64))
+  # shellcheck disable=SC2059
+  [ "$a" = "$b" ] || printf "\\$(printf %03o $b)" | dd of="./$f" bs=1 seek=58 conv=notrunc 2>/dev/null
+done
+FIN_VOILE
+  chmod 644 "$1"/poser.sh "$1"/voile.sh "$1"/lanceur.appledouble "$1"/applications-unix.tar.gz
+}
 session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports seul a l'ecran
   local d p
   cat > "$1/usr/local/bin/fusion-2005-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-2005-session (f14, essai) - la session sans bureau de Fusion-2005.
+# fusion-2005-session (f15, essai) - la session sans bureau de Fusion-2005.
 # Ptolemy-Ports (PP) seul a l'ecran : personne pour lui prendre une touche ou un coin.
 #   Eteindre dans Tiger    : l'ordinateur s'eteint.
 #   Redemarrer dans Tiger  : Tiger seul redemarre (PP se relance dans le meme processus).
@@ -304,7 +439,7 @@ session_fusion() {             # la session sans bureau (essai) : Ptolemy-Ports 
 #   Changer de session     : une icone aussi ; Tiger s'eteint, retour a l'ecran de connexion.
 # Ce qui s'est passe : ~/.fusion-2005-session.log
 exec > "$HOME/.fusion-2005-session.log" 2>&1
-echo "fusion-2005-session f14 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-2005-session f15 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 P="$HOME/.local/bin/ptolemy-ports" ; R="$HOME/.config/Ptolemy-Ports/prefs"
 D=$(sed -n 's/^disk //p' "$R" 2>/dev/null | tail -1)
 dit() {                        # le dire a l'ecran, puis rendre la main
@@ -312,6 +447,19 @@ dit() {                        # le dire a l'ecran, puis rendre la main
   if command -v xmessage >/dev/null 2>&1 ; then
     xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion (30 secondes, ou le bouton)."
   else sleep 5 ; fi
+}
+eteindre() {                   # le Mac est eteint : l'ordinateur aussi, sauf si l'on choisit une autre session
+  echo "$(date +%T) eteindre, ou une autre session ?"
+  if command -v xmessage >/dev/null 2>&1 ; then
+    xmessage -center -timeout 10 -buttons "Une autre session:11,Eteindre l'ordinateur:10" \
+      -default "Eteindre l'ordinateur" "
+  $1 est eteint.  L'ordinateur s'eteindra dans dix secondes.
+"
+    [ $? = 11 ] && { echo "$(date +%T) une autre session" ; return ; }
+  fi
+  echo "$(date +%T) eteindre l'ordinateur"
+  if systemctl --no-ask-password poweroff ; then sleep 60     # systemd ferme la session
+  else dit "$1 est eteint, mais Linux a refuse d'eteindre l'ordinateur." ; fi
 }
 present() { for p ; do command -v "$p" && return ; done ; return 1 ; }     # le premier qui existe
 
@@ -380,6 +528,8 @@ if [ -n "$S" ] ; then
   [ -n "$F" ] && icone Firefox
   [ -n "$T" ] && icone Terminal
   icone "Changer de session" "osascript -e 'tell application \"Finder\" to shut down'"
+  O=/usr/local/share/fusion-2005 ; sh $O/poser.sh "/EMULATION/Applications Unix" "$S"      # l'icone du dossier
+  sh $O/voile.sh "$S" cacher                               # et ses lanceurs, pour Mac OS 9 : Tiger ne les voit pas
   echo "icones : $L"
 else L=/nulle-part ; echo "aucun dossier partage dans les reglages de Ptolemy-Ports : pas d'icones" ; fi
 
@@ -424,9 +574,7 @@ fi
 # 0 : Tiger s'est eteint lui-meme. Avant 30 s Tiger n'est pas la : c'est la fenetre de
 # reglages de PP qu'on a quittee (p10 rend 0 aussi). Tout autre nombre : une erreur.
 if [ $C = 0 ] && [ $DUREE -ge 30 ] && [ -z "$CHANGER" ] ; then
-  echo "$(date +%T) eteindre l'ordinateur"
-  if systemctl --no-ask-password poweroff ; then sleep 60     # systemd ferme la session
-  else dit "Tiger est eteint, mais Linux a refuse d'eteindre l'ordinateur." ; fi
+  eteindre Tiger
 fi
 [ -n "$G" ] && kill "$G" 2>/dev/null
 echo "fin $(date '+%F %T')"
@@ -462,20 +610,34 @@ FIN_SESSION
 FIN_OPENBOX
   cat > "$1/usr/local/bin/fusion-1999-session" <<'FIN_SESSION'
 #!/bin/sh
-# fusion-1999-session (f14, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
+# fusion-1999-session (f15, essai) - la meme idee que Fusion-2005, pour une machine plus modeste :
 # ShapeShiftShaver (SSS, r94 ou plus) et Mac OS 9 seuls a l'ecran, sans bureau ni gestionnaire de
 # fenetres. Tout le clavier est au Mac ; les touches des lumieres sont au systeme (touches-mac).
 #   Eteindre dans Mac OS   : l'ordinateur s'eteint (SSS rend 0, et seulement dans ce cas).
+#   Changer de session     : dans "Applications Unix" ; ou Eteindre, puis le bouton (dix secondes).
 #   Ctrl+Alt+Echap         : SSS s'arrete, retour a l'ecran de connexion. C'est une coupure de
 #                            courant pour le Mac : enregistrer d'abord.
 #   Ctrl+Alt+virgule       : les reglages de SSS.
 # Ce qui s'est passe : ~/.fusion-1999-session.log
 exec > "$HOME/.fusion-1999-session.log" 2>&1
-echo "fusion-1999-session f14 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
+echo "fusion-1999-session f15 $(date '+%F %T'), $(cut -d. -f1 /proc/uptime) s apres le depart du noyau"
 dit() {                        # le dire a l'ecran, puis rendre la main
   echo "$1"
   if command -v xmessage >/dev/null 2>&1 ; then xmessage -center -timeout 30 "$1  Retour a l'ecran de connexion."
   else sleep 5 ; fi
+}
+eteindre() {                   # le Mac est eteint : l'ordinateur aussi, sauf si l'on choisit une autre session
+  echo "$(date +%T) eteindre, ou une autre session ?"
+  if command -v xmessage >/dev/null 2>&1 ; then
+    xmessage -center -timeout 10 -buttons "Une autre session:11,Eteindre l'ordinateur:10" \
+      -default "Eteindre l'ordinateur" "
+  $1 est eteint.  L'ordinateur s'eteindra dans dix secondes.
+"
+    [ $? = 11 ] && { echo "$(date +%T) une autre session" ; return ; }
+  fi
+  echo "$(date +%T) eteindre l'ordinateur"
+  if systemctl --no-ask-password poweroff ; then sleep 60     # systemd ferme la session
+  else dit "$1 est eteint, mais Linux a refuse d'eteindre l'ordinateur." ; fi
 }
 S="$HOME/.local/bin/ShapeShiftShaver" ; X="$HOME/.configtde"
 xsetroot -solid black 2>/dev/null
@@ -487,29 +649,39 @@ for R in "$HOME/.local/share/ShapeShiftShaver/prefs" "$HOME/.shapeshiftshaver_pr
          "${XDG_CONFIG_HOME:-$HOME/.config}/ShapeShiftShaver/prefs" ; do [ -f "$R" ] && break ; done
 D=$(sed -n 's/^disk \*\{0,1\}//p' "$R" 2>/dev/null | head -1) ; echo "reglages : $R ; disque : $D"
 case "$D" in /*) [ -e "$D" ] || { dit "Le disque Mac OS 9 manque : $D. A regler dans une session Trinity." ; exit ; } ;; esac
-# Mac OS 9 n'a pas encore l'icone "Changer de session" : le dire avant (ORCHESTRE 014).
-command -v xmessage >/dev/null 2>&1 && xmessage -center -timeout 6 -buttons "Continuer:0" -default Continuer "
-  Pour changer de session :  Ctrl + Alt + Echap   (enregistrez d'abord).
-  Pour eteindre l'ordinateur :  menu Special, Eteindre.
-"
+# openbox, comme dans Fusion-2005 : Firefox et le terminal, ouverts depuis Mac OS, ont un cadre.
+G="" ; O=/usr/local/share/fusion-2005
+command -v openbox >/dev/null 2>&1 && [ -f $O/openbox.xml ] && { openbox --config-file $O/openbox.xml --sm-disable & G=$! ; }
+# "Applications Unix" du dossier partage : un lanceur par programme de la liste (poser.sh, de
+# classic-mac-tools). Il faut un SSS qui a la porte 'SSSl' ; sinon le lanceur le dit.
+M="${XDG_RUNTIME_DIR:-$HOME/.cache}/fusion-changer" ; rm -f "$M"
+sed -n 's/^extfs //p' "$R" 2>/dev/null | while IFS= read -r d ; do
+  [ -d "$d" ] && [ -w "$d" ] || continue
+  echo "lanceurs : $d" ; sh $O/poser.sh "/EMULATION/Applications Unix" "$d" ; sh $O/voile.sh "$d" montrer ; break ; done
 "$S" --fusion ; C=$?
 echo "$(date +%T) ShapeShiftShaver a rendu $C"
-if [ $C = 0 ] ; then
-  echo "$(date +%T) eteindre l'ordinateur"
-  if systemctl --no-ask-password poweroff ; then sleep 60     # systemd ferme la session
-  else dit "Mac OS est eteint, mais Linux a refuse d'eteindre l'ordinateur." ; fi
+if [ $C = 0 ] && [ -e "$M" ] ; then echo "$(date +%T) Changer de session, demande dans Mac OS"
+elif [ $C = 0 ] ; then eteindre "Mac OS"
 elif [ $C != 97 ] ; then dit "ShapeShiftShaver s'est arrete sur une erreur ($C)."
 fi
+[ -n "$G" ] && kill "$G" 2>/dev/null
 echo "fin $(date '+%F %T')"
 FIN_SESSION
   chmod 755 "$1/usr/local/bin/fusion-2005-session" "$1/usr/local/bin/fusion-1999-session" || stop "session Fusion"
-  # La liste de ce que le Mac pourra faire lancer (ORCHESTRE 009, C) : des fichiers .desktop, a
-  # root, hors de tout dossier partage. Personne ne la lit encore (la porte "hote_lance" est a venir).
+  # La liste de ce que Mac OS 9 peut faire lancer (ORCHESTRE 009, C ; "hote_lance") : des fichiers
+  # .desktop, a root, hors de tout dossier partage. Le nom du fichier est celui que l'on voit.
   d="$1/EMULATION/Applications Unix" ; mkdir -p "$d" && chmod 755 "$1/EMULATION" "$d"
-  for p in Firefox:firefox Firefox:firefox-esr LXTerminal:lxterminal ; do
+  for p in Firefox:firefox Firefox:firefox-esr Terminal:lxterminal ; do
     [ -f "$1/usr/share/applications/${p#*:}.desktop" ] && [ ! -e "$d/${p%:*}.desktop" ] &&
       install -m 644 "$1/usr/share/applications/${p#*:}.desktop" "$d/${p%:*}.desktop"
   done
+  cmp -s "$d/LXTerminal.desktop" "$d/Terminal.desktop" && rm -f "$d/LXTerminal.desktop"        # son nom jusqu'a f14
+  printf '%s\n' "[Desktop Entry]" Type=Application "Name=Changer de session" \
+    Exec=/usr/local/bin/fusion-changer X-HoteLance-Mac=eteindre > "$d/Changer de session.desktop"
+  printf '%s\n' '#!/bin/sh' '# note, pour fusion-1999-session, que l on veut une autre session' \
+    ': > "${XDG_RUNTIME_DIR:-$HOME/.cache}/fusion-changer"' > "$1/usr/local/bin/fusion-changer"
+  chmod 644 "$d/Changer de session.desktop" ; chmod 755 "$1/usr/local/bin/fusion-changer"
+  poser_lanceurs "$1$D_ICONES"
   p=$(paquets_manquants "$1")
   if [ -n "$p" ] ; then
     if [ -z "$1$ESSAI" ] ; then                                # la source est ce systeme : les installer

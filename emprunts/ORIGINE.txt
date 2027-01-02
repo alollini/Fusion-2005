@@ -1,0 +1,11 @@
+EMPRUNTS - pieces ecrites ailleurs, copiees telles quelles (CLAUDE.md :
+une piece, une maison). Une correction se fait chez elles d'abord.
+
+hote_lance/   alollini/classic-mac-tools, commun/hote_lance/poser,
+  branche orchestre-012, commit
+  ac6ecda7a969457eae3248251b903eeb8b471077
+  Licence MIT (hote_lance/LICENSE).
+  poser.sh pose, dans le dossier partage, un lanceur par programme de
+  /EMULATION/Applications Unix. Il voyage dans cloner.sh (poser_lanceurs),
+  en une archive ; la publication verifie que c'est la meme.
+  Refaire l'archive :  bash outils/emprunts.sh

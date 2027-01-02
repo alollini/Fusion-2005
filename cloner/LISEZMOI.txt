@@ -1,5 +1,5 @@
 ==============================================================================
-CLONER (Fusion-2005 f14) - le clonage en un seul script
+CLONER (Fusion-2005 f15) - le clonage en un seul script
 ==============================================================================
 Clone un systeme Q4OS (Debian 13) qui tourne vers une cle USB ou un disque :
 partitions, formatage btrfs, copie, deux verifications, demarrage (Mac
@@ -214,6 +214,10 @@ LA SESSION "Fusion-2005" (essai ; seulement avec fusion=oui dans cloner.conf)
   Journal : ~/.fusion-2005-session.log
   Pas encore la : choix du Wi-Fi, second ecran.
 
+A L'ARRET DU MAC, dans les deux sessions
+  Une boite reste dix secondes : "Eteindre l'ordinateur" (tout seul a la
+  fin, ou Retour) ou "Une autre session" (l'ecran de connexion).
+
 LA SESSION "Fusion-1999" (essai ; posee avec la precedente)
   Pour une machine plus modeste : ShapeShiftShaver (r94 ou plus) et
   Mac OS 9 seuls a l'ecran.
@@ -221,7 +225,10 @@ LA SESSION "Fusion-1999" (essai ; posee avec la precedente)
     Ctrl+Alt+Echap : retour a l'ecran de connexion. Pour Mac OS c'est une
       coupure de courant : enregistrer d'abord.
     Ctrl+Alt+virgule : les reglages de ShapeShiftShaver.
-  Pas de dossier "Applications Unix" : il attend la porte "hote_lance".
+  Dans le dossier partage, "Applications Unix" : Firefox, Terminal,
+  "Changer de session". Il faut un ShapeShiftShaver qui a la porte
+  'SSSl' (a venir) ; sinon ces lanceurs le disent. En ajouter un : un
+  fichier .desktop, a root, dans /EMULATION/Applications Unix.
   Journal : ~/.fusion-1999-session.log
 
 CE QUI EST VERIFIE, ET CE QUI NE L'EST PAS (29 decembre 2026)

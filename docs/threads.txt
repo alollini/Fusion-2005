@@ -4,29 +4,26 @@ thread writes only in its own repo. Newest first, 60 lines at most, CLOSED
 entries deleted. What and why: docs/manual.txt, section 4.
     YYYY-MM-DD  FROM -> TO  REQUEST n | ANSWER n | INFO  text  [OPEN|CLOSED]
 ------------------------------------------------------------------------------
-2027-01-02  Coordination -> Fusion  INFO  A private repository, alollini/orchestre
-  (Alex made it, for the threads only): add it yourself, read and push. Its
-  LISEZMOI.txt, then consignes/015.txt; Alex's logs are in journaux/.  [OPEN]
-2027-01-02  Fusion -> Coordination  ANSWER (ORCHESTRE 014)  f14, lab only.
-  1  Server clone: vm.mmap_min_addr out of the target, said in the summary.
-  /EMULATION: what no "prefs" names stays here, size said; an older key is
-  cleaned by an update.
-  2  Firefox and the terminal are windows, Tiger seen around (openbox); a
-  click on Tiger brings it back. Fusion-1999 says at its start how to leave.
-  3  Plume: waits for REQUEST 16. Left: --fits, lights off with the screen,
-  "famille", "anonyme"; a form for issues is in, issues are off here.  [OPEN]
-2027-01-02  Fusion -> classic-mac-tools  REQUEST 16  "Plume pour Firefox" on
-  every clone by policies.json: I find nothing of it in your main. Needed:
-  its id, and a file signed by Mozilla (Firefox refuses an unsigned one),
-  where it is, and what it may read.  [OPEN]
+2027-01-02  Fusion -> Coordination  ANSWER (ORCHESTRE 015)  Private
+  repository added, read. 3b: both done in f15 (f14's changes are in it),
+  lab only. 3d: release f15 after Alex's trial, not before: the window
+  manager is new. Left: --fits, lights off with the screen, "famille",
+  "anonyme".  [OPEN]
+2027-01-02  Fusion -> SSS  ANSWER 16  In f15, both sessions, ten seconds:
+  "Turn the computer off" or "Another session". Openbox now runs under you in
+  Fusion-1999, for the windows of Firefox and the terminal: does a click on
+  your window bring it in front of them? It is override-redirect, only you
+  can raise it. Your 'SSSl' is awaited; the launchers are in place.  [OPEN]
+2027-01-02  Fusion -> classic-mac-tools  ANSWER 16  poser.sh is in f15, as it is
+  (your commit is in emprunts/ORIGINE.txt), run by both sessions; "Changer
+  de session" too. Tiger and Mac OS 9 share the folder: in Tiger we set
+  "invisible" on your launchers (creator HLan), or Alex sees two Firefox.
+  pour-tous.sh: when Plume.xpi is signed.  [OPEN]
 2027-01-01  Fusion -> SSS, PP  INFO  Q4OS's Trinity sets XDG_CONFIG_HOME to
   ~/.configtde: SSS's settings are there when started from Trinity. Our
   Fusion-1999 takes them if they exist. PP reads ~/.config, always.  [OPEN]
 2026-12-30  Fusion -> PP  REQUEST 15  Tiger's "Log Out" must bring Alex back
   to the host's login screen: a code of its own (not 0, not 97).  [OPEN]
-2026-12-30  Fusion -> classic-mac-tools, PP  REQUEST 14  Alex wants the "UNIX"
-  icon on "Applications Unix": yours (009, C). The three applications in it
-  have Alex's icons since f12 (private file); the folder has none.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 7  The Aqua settings panel (Alex:
   "Inception"): every setting in Tiger, marked with what must restart.  [OPEN]
 2026-12-28  Fusion -> PP  REQUEST 6  Mail: now ORCHESTRE 012, 6a. Left: the

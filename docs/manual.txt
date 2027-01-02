@@ -657,6 +657,22 @@ A place for Linux beside macOS (Alex, 1 Jan 2027): cloner/preparer-mac.sh,
   words of tmutil, pmset and fdesetup on each system; writing on LINUX
   (macOS may ask leave for the Terminal).
 
+"Applications Unix" in Mac OS 9 (f15). poser.sh, its launcher and the
+  folder's icon are classic-mac-tools', copied as they are into
+  emprunts/hote_lance (commit in emprunts/ORIGINE.txt), carried inside
+  cloner.sh (outils/emprunts.sh puts them there; the workflow compares).
+  Fusion-1999 runs poser.sh before SSS, on the first "extfs" that can be
+  written; the list is /EMULATION/Applications Unix, root's. "Changer de
+  session.desktop" runs fusion-changer, which leaves a note; code 0 and
+  the note: the login screen, no box. Openbox runs there too, so that a
+  program opened from Mac OS has a frame. The folder is the same one as
+  Tiger's: our voile.sh sets the Finder's "invisible" on those launchers
+  (creator HLan) in Fusion-2005 and takes it off in Fusion-1999, or Tiger
+  would show two Firefox. Mac OS 9 still shows "Firefox.app", a folder.
+  Lab: the files, the flag both ways, each end, with a stand-in for SSS.
+  NOT seen: a real SSS with the door (its next release), the flag in a
+  real Tiger, SSS coming back in front at a click under openbox.
+
 Windows over Tiger (ORCHESTRE 014, 3; f14). Openbox, with a file of ours
   (/usr/local/share/fusion-2005/openbox.xml): PP fills the screen,
   Firefox opens at 85 % in the middle, the terminal at its own size. A
@@ -876,6 +892,11 @@ guide 2 (the workstation key) could be, after a reading, if Alex wants.
 
 10. CHANGELOG
 -------------
+2027-01-02  f15, ORCHESTRE 015 (in the private repository; f14 was not
+            released, its changes are here). 3b: SSS's REQUEST 16, the
+            box of ten seconds after Shut Down, in both sessions; the
+            sentence at Fusion-1999's start is gone, no more needed.
+            classic-mac-tools' REQUEST 16: poser.sh, section 4. Lab.
 2027-01-02  f14, ORCHESTRE 014 (Alex's trials of 2 Jan). f13 is released.
             Seen by Alex with f13 (SSS's and Coordination's mailboxes):
             Fusion-1999 starts on the MacBook Air, battery seen, lights

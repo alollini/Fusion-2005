@@ -49,6 +49,7 @@ jobs:
             grep -q -- "${p#*:}" "${p%%:*}" || { echo "FAUTE: ${p%%:*} does not say $v (${p#*:})"; faute=1; }
           done
           [ -f "docs/release-notes/$v.md" ] || { echo "FAUTE: no release notes for $v"; faute=1; }
+          bash outils/emprunts.sh verifier || { echo "FAUTE: cloner.sh does not hold emprunts/ as it is"; faute=1; }
           exit $faute
 
       - name: Package (the cloner folder, with fiche.sh beside the script, and the tools)
